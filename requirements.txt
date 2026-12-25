@@ -1,1 +1,1 @@
-# Uses only the Python standard library; no third-party packages are required.
+python-shogi==1.2.2
