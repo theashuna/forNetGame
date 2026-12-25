@@ -10,6 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+import shogi_game
+
 
 ROOT = Path(__file__).resolve().parent
 CHAT_MAX_MESSAGES = 100
@@ -125,7 +127,7 @@ def public_state(code, room, color):
 
 
 class GameHandler(BaseHTTPRequestHandler):
-    server_version = "Othello/1.0"
+    server_version = "ArcadeServer/1.0"
 
     def send_json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -226,6 +228,27 @@ class GameHandler(BaseHTTPRequestHandler):
                     CHAT_NEXT_ID += 1
                     CHAT_MESSAGES.append(saved_message)
                 self.send_json(201, {"message": saved_message})
+                return
+
+            if path.startswith("/api/shogi/"):
+                actions = {
+                    "/api/shogi/create": (shogi_game.create_game, 201),
+                    "/api/shogi/join": (shogi_game.join_game, 200),
+                    "/api/shogi/state": (shogi_game.get_state, 200),
+                    "/api/shogi/move": (shogi_game.play_move, 200),
+                    "/api/shogi/resign": (shogi_game.resign, 200),
+                    "/api/shogi/rematch": (shogi_game.rematch, 200),
+                }
+                action = actions.get(path)
+                if action is None:
+                    self.send_json(404, {"error": "APIが見つかりません。"})
+                    return
+                try:
+                    result = action[0]() if path == "/api/shogi/create" else action[0](data)
+                except shogi_game.ShogiGameError as error:
+                    self.send_json(error.status, {"error": str(error)})
+                    return
+                self.send_json(action[1], result)
                 return
 
             with ROOMS_LOCK:
@@ -349,13 +372,14 @@ if __name__ == "__main__":
         if os.environ.get("PORT"):
             print(f"サーバーをポート {port} で起動しました。公開ホスティングのURLからアクセスしてください。", flush=True)
         else:
-            print(f"オセロサーバーを起動しました: http://localhost:{port}/", flush=True)
+            print(f"ゲームサーバーを起動しました: http://localhost:{port}/", flush=True)
             addresses = local_ipv4_addresses()
             if addresses:
                 print("同じWi-Fiの対戦相手には、次のURLを共有してください:", flush=True)
                 for address in addresses:
                     print(f"  http://{address}:{port}/othello.html", flush=True)
                     print(f"  http://{address}:{port}/chat.html", flush=True)
+                    print(f"  http://{address}:{port}/shogi.html", flush=True)
             else:
                 print("ローカルIPを自動取得できませんでした。`ipconfig` で確認してください。", flush=True)
         try:
