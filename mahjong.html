@@ -52,6 +52,8 @@
     .room-badge, .meta-chip { padding: 7px 10px; border: 1px solid #3c5044; border-radius: 8px; background: #19231d; color: #cfdbcf; font-size: 12px; }
     .room-badge strong { color: #fff0bd; letter-spacing: .12em; }
     .share-button { padding: 8px 10px; border: 1px solid #526456; border-radius: 8px; background: #24352a; color: #e5eee5; font-size: 12px; }
+    .view-setting { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #526456; border-radius: 8px; color: #cfdbcf; font-size: 11px; }
+    .view-setting select { max-width: 150px; padding: 4px 6px; border: 1px solid #526456; border-radius: 6px; background: #101713; color: #e5eee5; font: inherit; }
     .status { margin: 10px 0; padding: 12px 14px; border: 1px solid #3e6047; border-radius: 9px; background: #1c3023; color: #e8f4e8; }
     .status.waiting { border-color: #665a3d; background: #302a1b; }
     .match-meta { justify-content: flex-start; margin-bottom: 10px; }
@@ -168,7 +170,7 @@
         <label class="setting"><input type="checkbox" id="rule-kuikae"><span><strong>喰い替えあり</strong><small>鳴いた牌と同じ牌種も捨てられる</small></span></label>
         <label class="setting"><input type="checkbox" id="rule-tobi" checked><span><strong>飛びあり</strong><small>持ち点が0点未満になると対局終了</small></span></label>
         <fieldset class="setting-layout">
-          <legend>捨て牌の表示</legend>
+          <legend>捨て牌の表示（この端末）</legend>
           <label class="layout-choice"><input type="radio" name="river-layout" value="compact" checked><span><strong>コンパクト</strong><small>現在の並べ方・狭い画面向け</small></span></label>
           <label class="layout-choice"><input type="radio" name="river-layout" value="table"><span><strong>卓を囲む配置</strong><small>自分を手前に、他家を左右と向かい側に配置</small></span></label>
         </fieldset>
@@ -185,6 +187,12 @@
     <section class="game" id="game">
       <div class="game-top">
         <div class="room-badge">ROOM <strong id="room-code"></strong> ・ あなたは<strong id="my-seat"></strong></div>
+        <label class="view-setting">捨て牌表示（この端末）
+          <select id="game-river-layout" aria-label="この端末の捨て牌表示">
+            <option value="compact">コンパクト</option>
+            <option value="table">卓を囲む配置</option>
+          </select>
+        </label>
         <button class="share-button" id="share-button" type="button">招待リンクをコピー</button>
       </div>
       <div class="status waiting" id="status" role="status" aria-live="polite"></div>
@@ -194,15 +202,15 @@
         <span class="meta-chip" id="sticks-chip"></span>
       </div>
       <section class="table-panel">
-          <div class="table-board" id="table-board">
-            <div class="players" id="players"></div>
-            <div class="table-center">
-              <div class="dora-row">
-                <span class="dora-title">ドラ表示牌</span>
-                <span id="dora-indicators"></span>
-                <span class="wall-count" id="wall-count"></span>
-              </div>
+        <div class="table-board" id="table-board">
+          <div class="players" id="players"></div>
+          <div class="table-center">
+            <div class="dora-row">
+              <span class="dora-title">ドラ表示牌</span>
+              <span id="dora-indicators"></span>
+              <span class="wall-count" id="wall-count"></span>
             </div>
+          </div>
         </div>
         <div class="hand-title">あなたの手牌</div>
         <div class="hand" id="hand" aria-label="あなたの手牌"></div>
@@ -228,6 +236,7 @@
     const roomInput = document.getElementById("room-input");
     const createButton = document.getElementById("create-button");
     const joinForm = document.getElementById("join-form");
+    const gameRiverLayout = document.getElementById("game-river-layout");
     const tablePanel = document.querySelector(".table-panel");
     const tableBoard = document.getElementById("table-board");
     const handElement = document.getElementById("hand");
@@ -241,6 +250,27 @@
     let session = null;
     let state = null;
     let polling = false;
+    const riverLayoutPreferenceKey = "mahjong.riverLayout";
+    const riverLayoutInputs = Array.from(document.querySelectorAll('input[name="river-layout"]'));
+    let riverLayoutPreference = localStorage.getItem(riverLayoutPreferenceKey) === "table" ? "table" : "compact";
+    for (const input of riverLayoutInputs) {
+      input.checked = input.value === riverLayoutPreference;
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        updateRiverLayoutPreference(input.value);
+      });
+    }
+    gameRiverLayout.value = riverLayoutPreference;
+
+    function updateRiverLayoutPreference(layout) {
+      riverLayoutPreference = layout;
+      localStorage.setItem(riverLayoutPreferenceKey, layout);
+      for (const input of riverLayoutInputs) input.checked = input.value === layout;
+      gameRiverLayout.value = layout;
+      if (state) renderState(state);
+    }
+
+    gameRiverLayout.addEventListener("change", () => updateRiverLayoutPreference(gameRiverLayout.value));
 
     async function api(path, body) {
       let response;
@@ -357,8 +387,8 @@
     function renderPlayers() {
       playersElement.replaceChildren();
       const positions = ["bottom", "right", "top", "left"];
+      const tableMode = riverLayoutPreference === "table";
       for (const player of state.players) {
-        const tableMode = state.settings.river_layout === "table";
         const position = positions[(player.seat - session.seat + 4) % 4];
         const card = document.createElement("section");
         card.className = "player" + (tableMode ? ` seat-${position}` : "") + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "");
@@ -474,7 +504,8 @@
 
     function renderState(nextState) {
       state = nextState;
-      const tableMode = state.settings.river_layout === "table";
+      const tableMode = riverLayoutPreference === "table";
+      gameRiverLayout.value = riverLayoutPreference;
       tableBoard.classList.toggle("table-layout", tableMode);
       tablePanel.classList.toggle("table-mode-panel", tableMode);
       document.getElementById("room-code").textContent = state.room;
@@ -488,7 +519,7 @@
       statusElement.classList.toggle("waiting", state.waiting);
       document.getElementById("dora-indicators").replaceChildren(...state.doraIndicators.map(tile => tileNode(tile)));
       document.getElementById("rule-summary").textContent =
-        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"} ・ 捨て牌${tableMode ? "卓を囲む配置" : "コンパクト"}（半荘）`;
+        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"}（半荘）`;
       renderPlayers();
       renderHand();
       renderReactionOptions();
@@ -556,8 +587,7 @@
           aka_dora: document.getElementById("rule-aka").checked,
           kuitan: document.getElementById("rule-kuitan").checked,
           kuikae: document.getElementById("rule-kuikae").checked,
-          tobi: document.getElementById("rule-tobi").checked,
-          river_layout: document.querySelector('input[name="river-layout"]:checked').value
+          tobi: document.getElementById("rule-tobi").checked
         };
         enterGame(await api("/api/mahjong/create", settings));
       } catch (error) {

@@ -59,10 +59,6 @@ def _normalize_settings(data):
         if type(value) is not bool:
             _error("ルール設定の形式が正しくありません。")
         settings[name] = value
-    river_layout = data.get("river_layout", "compact")
-    if river_layout not in ("compact", "table"):
-        _error("捨て牌表示の設定が正しくありません。")
-    settings["river_layout"] = river_layout
     return settings
 
 
