@@ -59,11 +59,26 @@
     .player-status { min-height: 16px; margin-top: 3px; color: #aab8ac; font-size: 10px; }
     .river, .melds { display: flex; flex-wrap: wrap; gap: 3px; min-height: 28px; margin-top: 6px; }
     .melds { min-height: 22px; color: #b8c5b9; font-size: 11px; }
-    .tile { display: inline-grid; place-items: center; min-width: 27px; height: 34px; padding: 0 3px; border: 1px solid #d4d0b8; border-radius: 4px; background: linear-gradient(160deg, #fffef0, #e1dfca); color: #203126; font-size: 14px; font-weight: 800; box-shadow: 0 2px 2px #0005; }
-    .tile.red { color: #c62828; }
+    .tile { position: relative; display: inline-grid; place-items: center; width: 35px; min-width: 35px; height: 46px; padding: 2px; overflow: hidden; border: 1px solid #d4d0b8; border-radius: 5px; background: linear-gradient(160deg, #fffef0, #e1dfca); color: #203126; box-shadow: 0 2px 2px #0005; }
+    .tile-face { display: grid; width: 100%; height: 100%; place-items: center; }
+    .tile-man-face { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+    .tile-man-rank { color: #b6322b; font-family: Georgia, "Yu Mincho", serif; font-size: 23px; font-weight: 900; }
+    .tile-man-suit { margin-top: 2px; color: #292b2a; font-family: "Yu Mincho", serif; font-size: 10px; font-weight: 700; }
+    .tile-honor { font-family: "Yu Mincho", "Yu Gothic", serif; font-size: 27px; font-weight: 900; line-height: 1; }
+    .tile-honor.wind { color: #243f76; }
+    .tile-honor.haku { color: #6b7470; }
+    .tile-honor.hatsu { color: #27814f; }
+    .tile-honor.chun { color: #c33232; }
+    .tile-graphic { display: block; width: 100%; height: 100%; }
+    .tile.red .tile-man-rank { color: #d21f25; }
+    .tile-corner { position: absolute; top: 1px; right: 1px; padding: 1px 2px; border-radius: 2px; background: #c62828; color: white; font-size: 6px; font-weight: 800; line-height: 1; }
     .tile.riichi-discard { outline: 2px solid #d45656; outline-offset: -2px; }
     .tile.tsumogiri { opacity: .75; }
-    .river .tile { min-width: 23px; height: 29px; font-size: 12px; }
+    .river .tile { width: 23px; min-width: 23px; height: 31px; padding: 1px; border-radius: 3px; }
+    .melds .tile { width: 22px; min-width: 22px; height: 30px; padding: 1px; }
+    .river .tile-man-rank, .melds .tile-man-rank { font-size: 15px; }
+    .river .tile-man-suit, .melds .tile-man-suit { margin-top: 1px; font-size: 7px; }
+    .river .tile-honor, .melds .tile-honor { font-size: 18px; }
     .dora-row { justify-content: flex-start; margin-top: 12px; }
     .dora-title { color: #b8c5b9; font-size: 12px; }
     .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
@@ -71,7 +86,10 @@
     .hand { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 54px; }
     .hand .tile-button { padding: 0; border: 0; border-radius: 5px; background: transparent; }
     .hand .tile-button:hover:not(:disabled) { transform: translateY(-5px); }
-    .hand .tile { min-width: clamp(24px, 6vw, 40px); height: clamp(38px, 10vw, 56px); font-size: clamp(14px, 3vw, 20px); }
+    .hand .tile { width: clamp(30px, 6vw, 42px); min-width: clamp(30px, 6vw, 42px); height: clamp(44px, 10vw, 58px); }
+    .hand .tile-man-rank { font-size: clamp(19px, 4vw, 25px); }
+    .hand .tile-man-suit { font-size: clamp(8px, 2vw, 10px); }
+    .hand .tile-honor { font-size: clamp(23px, 5vw, 29px); }
     .hand .tile-button:disabled { opacity: .55; }
     .actions { justify-content: flex-start; margin-top: 12px; }
     .actions label { display: inline-flex; align-items: center; gap: 6px; color: #f1d580; font-size: 13px; }
@@ -198,9 +216,91 @@
 
     function tileNode(tile, extraClass) {
       const node = document.createElement("span");
-      node.className = "tile" + (tile.red && state.settings.aka_dora ? " red" : "") + (extraClass ? " " + extraClass : "");
-      node.textContent = tile.label;
+      const aka = tile.red && state.settings.aka_dora;
+      node.className = "tile" + (aka ? " red" : "") + (extraClass ? " " + extraClass : "");
+      node.setAttribute("role", "img");
+      node.setAttribute("aria-label", tile.label + (aka ? "、赤ドラ" : ""));
+      node.title = tile.label + (aka ? "（赤ドラ）" : "");
+
+      const face = document.createElement("span");
+      face.className = "tile-face";
+      if (tile.type < 9) {
+        face.append(renderManFace(tile.type % 9 + 1));
+      } else if (tile.type < 27) {
+        face.append(renderSuitedGraphic(tile.type < 18 ? "pin" : "sou", tile.type % 9 + 1));
+      } else {
+        const honor = document.createElement("span");
+        const honorIndex = tile.type - 27;
+        honor.className = "tile-honor " + (honorIndex < 4 ? "wind" : ["haku", "hatsu", "chun"][honorIndex - 4]);
+        honor.textContent = tile.label;
+        face.append(honor);
+      }
+      node.append(face);
+      if (aka) {
+        const badge = document.createElement("span");
+        badge.className = "tile-corner";
+        badge.textContent = "赤";
+        node.append(badge);
+      }
       return node;
+    }
+
+    function renderManFace(rank) {
+      const face = document.createElement("span");
+      face.className = "tile-man-face";
+      const number = document.createElement("span");
+      number.className = "tile-man-rank";
+      number.textContent = ["一", "二", "三", "四", "五", "六", "七", "八", "九"][rank - 1];
+      const suit = document.createElement("span");
+      suit.className = "tile-man-suit";
+      suit.textContent = "萬";
+      face.append(number, suit);
+      return face;
+    }
+
+    function renderSuitedGraphic(suit, rank) {
+      const namespace = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(namespace, "svg");
+      svg.classList.add("tile-graphic");
+      svg.setAttribute("viewBox", "0 0 42 46");
+      svg.setAttribute("aria-hidden", "true");
+      const patterns = {
+        1: [[1, 1]],
+        2: [[0, 0], [2, 2]],
+        3: [[0, 0], [1, 1], [2, 2]],
+        4: [[0, 0], [2, 0], [0, 2], [2, 2]],
+        5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
+        6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]],
+        7: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2], [1, 0]],
+        8: [[0, 0], [0, 1], [0, 2], [0, 3], [2, 0], [2, 1], [2, 2], [2, 3]],
+        9: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
+      };
+      const positions = patterns[rank];
+      const hasFourthRow = positions.some(([, row]) => row === 3);
+      const xs = hasFourthRow ? [11, 21, 31] : [9, 21, 33];
+      const ys = hasFourthRow ? [6, 17, 28, 39] : [8, 23, 38];
+      positions.forEach(([column, row], index) => {
+        if (suit === "pin") {
+          const circle = document.createElementNS(namespace, "circle");
+          circle.setAttribute("cx", String(xs[column]));
+          circle.setAttribute("cy", String(ys[row]));
+          circle.setAttribute("r", "4.3");
+          circle.setAttribute("fill", ["#bb3b35", "#278051", "#294d96"][index % 3]);
+          circle.setAttribute("stroke", "#f7f3dc");
+          circle.setAttribute("stroke-width", "0.8");
+          svg.append(circle);
+        } else {
+          const bamboo = document.createElementNS(namespace, "rect");
+          bamboo.setAttribute("x", String(xs[column] - 2.5));
+          bamboo.setAttribute("y", String(ys[row] - 6));
+          bamboo.setAttribute("width", "5");
+          bamboo.setAttribute("height", "12");
+          bamboo.setAttribute("rx", "2.5");
+          bamboo.setAttribute("fill", ["#278051", "#294d96", "#bb3b35"][index % 3]);
+          svg.append(bamboo);
+        }
+      });
+      return svg;
     }
 
     function renderPlayers() {
