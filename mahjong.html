@@ -57,6 +57,7 @@
     .match-meta { justify-content: flex-start; margin-bottom: 10px; }
     .meta-chip.active { border-color: #b5964e; color: #ffe59a; }
     .table-panel { padding: clamp(10px, 3vw, 18px); }
+    .table-panel.table-mode-panel { overflow-x: auto; }
     .players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .player { min-width: 0; padding: 10px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
     .player.current { border-color: #b5964e; box-shadow: inset 0 0 0 1px #b5964e; }
@@ -85,12 +86,27 @@
     .river .tile-man-rank, .melds .tile-man-rank { font-size: 15px; }
     .river .tile-man-suit, .melds .tile-man-suit { margin-top: 1px; font-size: 7px; }
     .river .tile-honor, .melds .tile-honor { font-size: 18px; }
-    .river.table-style { display: grid; grid-template-columns: repeat(6, 39px); grid-auto-rows: 41px; justify-content: center; align-content: start; gap: 0; min-height: 123px; }
-    .river.table-style .tile { width: 30px; min-width: 30px; height: 39px; padding: 2px; }
-    .river.table-style .tile-man-rank { font-size: 19px; }
-    .river.table-style .tile-man-suit { margin-top: 1px; font-size: 8px; }
-    .river.table-style .tile-honor { font-size: 23px; }
-    .river.table-style .tile.riichi-discard { transform: rotate(90deg); }
+    .table-board { display: flex; flex-direction: column; }
+    .table-center { margin-top: 4px; }
+    .table-board.table-layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(270px, 1.4fr) minmax(170px, 1fr); grid-template-rows: minmax(145px, auto) minmax(240px, auto) minmax(145px, auto); grid-template-areas: ". top ." "left center right" ". bottom ."; gap: 8px; padding: 12px; border: 1px solid #477654; border-radius: 14px; background: radial-gradient(ellipse at center, #176139, #123b25); }
+    .table-board.table-layout .players { display: contents; }
+    .table-board.table-layout .player { display: flex; flex-direction: column; justify-content: flex-start; align-self: stretch; padding: 8px; }
+    .table-board.table-layout .seat-top { grid-area: top; }
+    .table-board.table-layout .seat-right { grid-area: right; }
+    .table-board.table-layout .seat-bottom { grid-area: bottom; }
+    .table-board.table-layout .seat-left { grid-area: left; }
+    .table-board.table-layout .table-center { grid-area: center; display: grid; place-items: center; min-width: 0; border: 1px solid #60946f; border-radius: 50%; background: radial-gradient(ellipse, #1d7145, #155432); }
+    .table-board.table-layout .dora-row { flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin: 0; }
+    .table-board.table-layout .wall-count { margin-left: 0; }
+    .river.table-river { display: grid; grid-template-columns: repeat(6, 40px); grid-auto-rows: 40px; align-self: center; width: max-content; min-height: 120px; justify-content: center; align-content: start; gap: 0; margin: 6px 0; transform-origin: center; }
+    .river.table-river .tile { width: 32px; min-width: 32px; height: 39px; padding: 1px; }
+    .river.table-river .tile-man-rank { font-size: 18px; }
+    .river.table-river .tile-man-suit { font-size: 7px; }
+    .river.table-river .tile-honor { font-size: 21px; }
+    .river.table-river .tile.riichi-discard { transform: rotate(90deg); }
+    .river.table-river.seat-top { transform: rotate(180deg); }
+    .river.table-river.seat-right { transform: rotate(90deg); }
+    .river.table-river.seat-left { transform: rotate(-90deg); }
     .dora-row { justify-content: flex-start; margin-top: 12px; }
     .dora-title { color: #b8c5b9; font-size: 12px; }
     .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
@@ -111,6 +127,17 @@
     .reaction-options button { flex: 1 1 110px; }
     .rule-summary { margin: 12px 0 0; color: #aab8ac; font-size: 11px; line-height: 1.6; }
     .result { margin-top: 12px; padding: 12px; border: 1px solid #78673d; border-radius: 9px; background: #302a1b; white-space: pre-line; }
+    @media (max-width: 760px) {
+      .table-board.table-layout { grid-template-columns: minmax(68px, .8fr) minmax(132px, 1.5fr) minmax(68px, .8fr); grid-template-rows: minmax(115px, auto) minmax(145px, auto) minmax(115px, auto); gap: 4px; padding: 6px; }
+      .table-board.table-layout .player { padding: 6px; }
+      .table-board.table-layout .player-head { flex-direction: column; align-items: center; gap: 1px; text-align: center; font-size: 11px; }
+      .table-board.table-layout .player-points { font-size: 10px; }
+      .river.table-river { grid-template-columns: repeat(6, 21px); grid-auto-rows: 24px; min-height: 72px; margin: 4px 0; }
+      .river.table-river .tile { width: 19px; min-width: 19px; height: 23px; padding: 1px; }
+      .river.table-river .tile-man-rank { font-size: 12px; }
+      .river.table-river .tile-man-suit { font-size: 5px; }
+      .river.table-river .tile-honor { font-size: 15px; }
+    }
     @media (max-width: 560px) {
       body { padding: 12px 8px 24px; }
       .settings { grid-template-columns: 1fr; }
@@ -119,12 +146,6 @@
       .player { padding: 7px; }
       .tile { min-width: 23px; }
       .river .tile { min-width: 20px; }
-      .river.table-style { grid-template-columns: repeat(6, 23px); grid-auto-rows: 30px; min-height: 90px; }
-      .river.table-style .tile { width: 21px; min-width: 21px; height: 29px; padding: 1px; }
-      .river.table-style .tile-man-rank { font-size: 13px; }
-      .river.table-style .tile-man-suit { font-size: 6px; }
-      .river.table-style .tile-honor { font-size: 17px; }
-      .river.table-style .tile.riichi-discard { transform: none; }
       .room-badge, .share-button { font-size: 10px; }
     }
   </style>
@@ -149,7 +170,7 @@
         <fieldset class="setting-layout">
           <legend>捨て牌の表示</legend>
           <label class="layout-choice"><input type="radio" name="river-layout" value="compact" checked><span><strong>コンパクト</strong><small>現在の並べ方・狭い画面向け</small></span></label>
-          <label class="layout-choice"><input type="radio" name="river-layout" value="table"><span><strong>卓上風</strong><small>6枚ずつ並べる・広い画面向け</small></span></label>
+          <label class="layout-choice"><input type="radio" name="river-layout" value="table"><span><strong>卓を囲む配置</strong><small>自分を手前に、他家を左右と向かい側に配置</small></span></label>
         </fieldset>
       </div>
       <button class="primary" id="create-button" type="button">ルームを作る（東家）</button>
@@ -173,11 +194,15 @@
         <span class="meta-chip" id="sticks-chip"></span>
       </div>
       <section class="table-panel">
-        <div class="players" id="players"></div>
-        <div class="dora-row">
-          <span class="dora-title">ドラ表示牌</span>
-          <span id="dora-indicators"></span>
-          <span class="wall-count" id="wall-count"></span>
+          <div class="table-board" id="table-board">
+            <div class="players" id="players"></div>
+            <div class="table-center">
+              <div class="dora-row">
+                <span class="dora-title">ドラ表示牌</span>
+                <span id="dora-indicators"></span>
+                <span class="wall-count" id="wall-count"></span>
+              </div>
+            </div>
         </div>
         <div class="hand-title">あなたの手牌</div>
         <div class="hand" id="hand" aria-label="あなたの手牌"></div>
@@ -203,6 +228,8 @@
     const roomInput = document.getElementById("room-input");
     const createButton = document.getElementById("create-button");
     const joinForm = document.getElementById("join-form");
+    const tablePanel = document.querySelector(".table-panel");
+    const tableBoard = document.getElementById("table-board");
     const handElement = document.getElementById("hand");
     const playersElement = document.getElementById("players");
     const reactionElement = document.getElementById("reaction-options");
@@ -329,9 +356,12 @@
 
     function renderPlayers() {
       playersElement.replaceChildren();
+      const positions = ["bottom", "right", "top", "left"];
       for (const player of state.players) {
+        const tableMode = state.settings.river_layout === "table";
+        const position = positions[(player.seat - session.seat + 4) % 4];
         const card = document.createElement("section");
-        card.className = "player" + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "");
+        card.className = "player" + (tableMode ? ` seat-${position}` : "") + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "");
         const head = document.createElement("div");
         head.className = "player-head";
         const title = document.createElement("strong");
@@ -352,7 +382,7 @@
           melds.append(label);
         }
         const river = document.createElement("div");
-        river.className = "river" + (state.settings.river_layout === "table" ? " table-style" : "");
+        river.className = "river" + (tableMode ? ` table-river seat-${position}` : "");
         for (const tile of player.river) {
           river.append(tileNode(tile, (tile.tsumogiri ? "tsumogiri " : "") + (tile.riichi ? "riichi-discard" : "")));
         }
@@ -444,6 +474,9 @@
 
     function renderState(nextState) {
       state = nextState;
+      const tableMode = state.settings.river_layout === "table";
+      tableBoard.classList.toggle("table-layout", tableMode);
+      tablePanel.classList.toggle("table-mode-panel", tableMode);
       document.getElementById("room-code").textContent = state.room;
       document.getElementById("my-seat").textContent = `${state.players[session.seat].wind}家`;
       document.getElementById("round-chip").textContent = `${state.roundWind}場 ${state.handNumber}局`;
@@ -455,7 +488,7 @@
       statusElement.classList.toggle("waiting", state.waiting);
       document.getElementById("dora-indicators").replaceChildren(...state.doraIndicators.map(tile => tileNode(tile)));
       document.getElementById("rule-summary").textContent =
-        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"} ・ 捨て牌${state.settings.river_layout === "table" ? "卓上風" : "コンパクト"}（半荘）`;
+        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"} ・ 捨て牌${tableMode ? "卓を囲む配置" : "コンパクト"}（半荘）`;
       renderPlayers();
       renderHand();
       renderReactionOptions();
