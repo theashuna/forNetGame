@@ -32,6 +32,12 @@
     .setting input { margin-top: 3px; accent-color: #e7c976; }
     .setting strong, .setting small { display: block; }
     .setting small { margin-top: 3px; color: #9bab9d; font-size: 11px; line-height: 1.4; }
+    .setting-layout { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 10px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
+    .setting-layout legend { padding: 0 5px; color: #e7c976; font-size: 13px; font-weight: 700; }
+    .layout-choice { display: flex; align-items: flex-start; gap: 8px; padding: 9px; border: 1px solid #35473b; border-radius: 7px; background: #19231d; }
+    .layout-choice input { margin-top: 3px; accent-color: #e7c976; }
+    .layout-choice strong, .layout-choice small { display: block; }
+    .layout-choice small { margin-top: 3px; color: #9bab9d; font-size: 11px; line-height: 1.4; }
     .primary, .secondary { min-height: 40px; padding: 8px 13px; border: 1px solid #947f4e; border-radius: 9px; background: #40371f; color: #fff3d4; font-weight: 700; }
     .primary:hover, .secondary:hover { background: #51452a; }
     .primary { width: 100%; }
@@ -79,6 +85,12 @@
     .river .tile-man-rank, .melds .tile-man-rank { font-size: 15px; }
     .river .tile-man-suit, .melds .tile-man-suit { margin-top: 1px; font-size: 7px; }
     .river .tile-honor, .melds .tile-honor { font-size: 18px; }
+    .river.table-style { display: grid; grid-template-columns: repeat(6, 39px); grid-auto-rows: 41px; justify-content: center; align-content: start; gap: 0; min-height: 123px; }
+    .river.table-style .tile { width: 30px; min-width: 30px; height: 39px; padding: 2px; }
+    .river.table-style .tile-man-rank { font-size: 19px; }
+    .river.table-style .tile-man-suit { margin-top: 1px; font-size: 8px; }
+    .river.table-style .tile-honor { font-size: 23px; }
+    .river.table-style .tile.riichi-discard { transform: rotate(90deg); }
     .dora-row { justify-content: flex-start; margin-top: 12px; }
     .dora-title { color: #b8c5b9; font-size: 12px; }
     .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
@@ -102,10 +114,17 @@
     @media (max-width: 560px) {
       body { padding: 12px 8px 24px; }
       .settings { grid-template-columns: 1fr; }
+      .setting-layout { grid-template-columns: 1fr; }
       .players { gap: 6px; }
       .player { padding: 7px; }
       .tile { min-width: 23px; }
       .river .tile { min-width: 20px; }
+      .river.table-style { grid-template-columns: repeat(6, 23px); grid-auto-rows: 30px; min-height: 90px; }
+      .river.table-style .tile { width: 21px; min-width: 21px; height: 29px; padding: 1px; }
+      .river.table-style .tile-man-rank { font-size: 13px; }
+      .river.table-style .tile-man-suit { font-size: 6px; }
+      .river.table-style .tile-honor { font-size: 17px; }
+      .river.table-style .tile.riichi-discard { transform: none; }
       .room-badge, .share-button { font-size: 10px; }
     }
   </style>
@@ -127,6 +146,11 @@
         <label class="setting"><input type="checkbox" id="rule-kuitan" checked><span><strong>喰いタンあり</strong><small>鳴いた手でもタンヤオを認める</small></span></label>
         <label class="setting"><input type="checkbox" id="rule-kuikae"><span><strong>喰い替えあり</strong><small>鳴いた牌と同じ牌種も捨てられる</small></span></label>
         <label class="setting"><input type="checkbox" id="rule-tobi" checked><span><strong>飛びあり</strong><small>持ち点が0点未満になると対局終了</small></span></label>
+        <fieldset class="setting-layout">
+          <legend>捨て牌の表示</legend>
+          <label class="layout-choice"><input type="radio" name="river-layout" value="compact" checked><span><strong>コンパクト</strong><small>現在の並べ方・狭い画面向け</small></span></label>
+          <label class="layout-choice"><input type="radio" name="river-layout" value="table"><span><strong>卓上風</strong><small>6枚ずつ並べる・広い画面向け</small></span></label>
+        </fieldset>
       </div>
       <button class="primary" id="create-button" type="button">ルームを作る（東家）</button>
       <div class="divider">または</div>
@@ -328,7 +352,7 @@
           melds.append(label);
         }
         const river = document.createElement("div");
-        river.className = "river";
+        river.className = "river" + (state.settings.river_layout === "table" ? " table-style" : "");
         for (const tile of player.river) {
           river.append(tileNode(tile, (tile.tsumogiri ? "tsumogiri " : "") + (tile.riichi ? "riichi-discard" : "")));
         }
@@ -431,7 +455,7 @@
       statusElement.classList.toggle("waiting", state.waiting);
       document.getElementById("dora-indicators").replaceChildren(...state.doraIndicators.map(tile => tileNode(tile)));
       document.getElementById("rule-summary").textContent =
-        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"}（半荘）`;
+        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"} ・ 捨て牌${state.settings.river_layout === "table" ? "卓上風" : "コンパクト"}（半荘）`;
       renderPlayers();
       renderHand();
       renderReactionOptions();
@@ -499,7 +523,8 @@
           aka_dora: document.getElementById("rule-aka").checked,
           kuitan: document.getElementById("rule-kuitan").checked,
           kuikae: document.getElementById("rule-kuikae").checked,
-          tobi: document.getElementById("rule-tobi").checked
+          tobi: document.getElementById("rule-tobi").checked,
+          river_layout: document.querySelector('input[name="river-layout"]:checked').value
         };
         enterGame(await api("/api/mahjong/create", settings));
       } catch (error) {

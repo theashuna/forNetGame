@@ -30,6 +30,7 @@ class MahjongGameTests(unittest.TestCase):
             "kuitan": True,
             "kuikae": False,
             "tobi": True,
+            "river_layout": "compact",
         })
 
         states = self.start_game()
@@ -41,6 +42,14 @@ class MahjongGameTests(unittest.TestCase):
     def test_invalid_settings_are_rejected(self):
         with self.assertRaises(mahjong_game.MahjongGameError):
             mahjong_game.create_game({"aka_dora": "yes"})
+        with self.assertRaises(mahjong_game.MahjongGameError):
+            mahjong_game.create_game({"river_layout": "sideways"})
+
+    def test_table_river_layout_is_shared_with_room_players(self):
+        table_host = mahjong_game.create_game({"river_layout": "table"})
+        self.assertEqual(mahjong_game.get_state(table_host)["settings"]["river_layout"], "table")
+        table_guest = mahjong_game.join_game({"room": table_host["room"]})
+        self.assertEqual(mahjong_game.get_state(table_guest)["settings"]["river_layout"], "table")
 
     def test_turn_authentication_and_discard_progression(self):
         self.start_game()
