@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import shogi_game
+import mahjong_game
 
 
 ROOT = Path(__file__).resolve().parent
@@ -251,6 +252,29 @@ class GameHandler(BaseHTTPRequestHandler):
                 self.send_json(action[1], result)
                 return
 
+            if path.startswith("/api/mahjong/"):
+                actions = {
+                    "/api/mahjong/create": (mahjong_game.create_game, 201),
+                    "/api/mahjong/join": (mahjong_game.join_game, 200),
+                    "/api/mahjong/state": (mahjong_game.get_state, 200),
+                    "/api/mahjong/discard": (mahjong_game.discard, 200),
+                    "/api/mahjong/respond": (mahjong_game.respond, 200),
+                    "/api/mahjong/tsumo": (mahjong_game.declare_tsumo, 200),
+                    "/api/mahjong/kan": (mahjong_game.declare_kan, 200),
+                    "/api/mahjong/next": (mahjong_game.next_hand, 200),
+                }
+                action = actions.get(path)
+                if action is None:
+                    self.send_json(404, {"error": "APIが見つかりません。"})
+                    return
+                try:
+                    result = action[0](data)
+                except mahjong_game.MahjongGameError as error:
+                    self.send_json(error.status, {"error": str(error)})
+                    return
+                self.send_json(action[1], result)
+                return
+
             with ROOMS_LOCK:
                 now = time.time()
                 for code, room in list(ROOMS.items()):
@@ -380,6 +404,7 @@ if __name__ == "__main__":
                     print(f"  http://{address}:{port}/othello.html", flush=True)
                     print(f"  http://{address}:{port}/chat.html", flush=True)
                     print(f"  http://{address}:{port}/shogi.html", flush=True)
+                    print(f"  http://{address}:{port}/mahjong.html", flush=True)
             else:
                 print("ローカルIPを自動取得できませんでした。`ipconfig` で確認してください。", flush=True)
         try:

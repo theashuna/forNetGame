@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>四人オンライン麻雀</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Yu Gothic UI", "Meiryo", sans-serif;
+      background: #101713;
+      color: #f2f2e8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 18px 12px 32px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    .app { width: min(100%, 980px); margin: 0 auto; }
+    .back { color: #b7c9b9; text-decoration: none; font-size: 13px; }
+    header { margin: 18px 0; }
+    .eyebrow { margin: 0 0 4px; color: #e7c976; font-size: 11px; letter-spacing: .22em; }
+    h1 { margin: 0; font-size: clamp(26px, 6vw, 40px); }
+    .subtitle { margin: 6px 0 0; color: #aab8ac; }
+    .panel, .table-panel { border: 1px solid #3c5044; border-radius: 14px; background: #19231d; }
+    .lobby { padding: clamp(16px, 4vw, 28px); }
+    .lobby h2 { margin: 0 0 6px; }
+    .lobby > p { margin: 0 0 18px; color: #aab8ac; }
+    .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+    .setting { display: flex; align-items: flex-start; gap: 9px; padding: 11px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
+    .setting input { margin-top: 3px; accent-color: #e7c976; }
+    .setting strong, .setting small { display: block; }
+    .setting small { margin-top: 3px; color: #9bab9d; font-size: 11px; line-height: 1.4; }
+    .primary, .secondary { min-height: 40px; padding: 8px 13px; border: 1px solid #947f4e; border-radius: 9px; background: #40371f; color: #fff3d4; font-weight: 700; }
+    .primary:hover, .secondary:hover { background: #51452a; }
+    .primary { width: 100%; }
+    .secondary { border-color: #4a6654; background: #24352a; }
+    .join-row { display: flex; gap: 8px; margin-top: 15px; }
+    .room-input { flex: 1; min-width: 0; padding: 8px 11px; border: 1px solid #526456; border-radius: 9px; background: #101713; color: white; font-size: 18px; letter-spacing: .15em; text-transform: uppercase; }
+    .divider { margin: 14px 0; text-align: center; color: #9bab9d; font-size: 12px; }
+    .error { min-height: 19px; margin: 10px 0 0 !important; color: #ff9a9a !important; font-size: 13px; }
+    .game { display: none; }
+    .game-top, .match-meta, .actions, .dora-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .game-top { margin-bottom: 10px; }
+    .room-badge, .meta-chip { padding: 7px 10px; border: 1px solid #3c5044; border-radius: 8px; background: #19231d; color: #cfdbcf; font-size: 12px; }
+    .room-badge strong { color: #fff0bd; letter-spacing: .12em; }
+    .share-button { padding: 8px 10px; border: 1px solid #526456; border-radius: 8px; background: #24352a; color: #e5eee5; font-size: 12px; }
+    .status { margin: 10px 0; padding: 12px 14px; border: 1px solid #3e6047; border-radius: 9px; background: #1c3023; color: #e8f4e8; }
+    .status.waiting { border-color: #665a3d; background: #302a1b; }
+    .match-meta { justify-content: flex-start; margin-bottom: 10px; }
+    .meta-chip.active { border-color: #b5964e; color: #ffe59a; }
+    .table-panel { padding: clamp(10px, 3vw, 18px); }
+    .players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .player { min-width: 0; padding: 10px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
+    .player.current { border-color: #b5964e; box-shadow: inset 0 0 0 1px #b5964e; }
+    .player-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+    .player-points { color: #e7d59e; font-variant-numeric: tabular-nums; }
+    .player-status { min-height: 16px; margin-top: 3px; color: #aab8ac; font-size: 10px; }
+    .river, .melds { display: flex; flex-wrap: wrap; gap: 3px; min-height: 28px; margin-top: 6px; }
+    .melds { min-height: 22px; color: #b8c5b9; font-size: 11px; }
+    .tile { display: inline-grid; place-items: center; min-width: 27px; height: 34px; padding: 0 3px; border: 1px solid #d4d0b8; border-radius: 4px; background: linear-gradient(160deg, #fffef0, #e1dfca); color: #203126; font-size: 14px; font-weight: 800; box-shadow: 0 2px 2px #0005; }
+    .tile.red { color: #c62828; }
+    .tile.riichi-discard { outline: 2px solid #d45656; outline-offset: -2px; }
+    .tile.tsumogiri { opacity: .75; }
+    .river .tile { min-width: 23px; height: 29px; font-size: 12px; }
+    .dora-row { justify-content: flex-start; margin-top: 12px; }
+    .dora-title { color: #b8c5b9; font-size: 12px; }
+    .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
+    .hand-title { margin: 15px 0 7px; color: #f0dda0; font-size: 13px; }
+    .hand { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 54px; }
+    .hand .tile-button { padding: 0; border: 0; border-radius: 5px; background: transparent; }
+    .hand .tile-button:hover:not(:disabled) { transform: translateY(-5px); }
+    .hand .tile { min-width: clamp(24px, 6vw, 40px); height: clamp(38px, 10vw, 56px); font-size: clamp(14px, 3vw, 20px); }
+    .hand .tile-button:disabled { opacity: .55; }
+    .actions { justify-content: flex-start; margin-top: 12px; }
+    .actions label { display: inline-flex; align-items: center; gap: 6px; color: #f1d580; font-size: 13px; }
+    .actions input { accent-color: #e7c976; }
+    .reaction-options { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .reaction-options:empty { display: none; }
+    .reaction-options button { flex: 1 1 110px; }
+    .rule-summary { margin: 12px 0 0; color: #aab8ac; font-size: 11px; line-height: 1.6; }
+    .result { margin-top: 12px; padding: 12px; border: 1px solid #78673d; border-radius: 9px; background: #302a1b; white-space: pre-line; }
+    @media (max-width: 560px) {
+      body { padding: 12px 8px 24px; }
+      .settings { grid-template-columns: 1fr; }
+      .players { gap: 6px; }
+      .player { padding: 7px; }
+      .tile { min-width: 23px; }
+      .river .tile { min-width: 20px; }
+      .room-badge, .share-button { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="back" href="index.html">← ゲーム一覧へ</a>
+    <header>
+      <p class="eyebrow">ONLINE RIICHI MAHJONG</p>
+      <h1>四人オンライン麻雀</h1>
+      <p class="subtitle">招待コードを共有して、4人で日本式リーチ麻雀。</p>
+    </header>
+
+    <section class="panel lobby" id="lobby">
+      <h2>対局ルーム</h2>
+      <p>ルーム作成者がルールを選びます。4人そろうと半荘が始まります。</p>
+      <div class="settings" aria-label="ルール設定">
+        <label class="setting"><input type="checkbox" id="rule-aka" checked><span><strong>赤ドラあり</strong><small>各色の赤五を1枚ずつ使用</small></span></label>
+        <label class="setting"><input type="checkbox" id="rule-kuitan" checked><span><strong>喰いタンあり</strong><small>鳴いた手でもタンヤオを認める</small></span></label>
+        <label class="setting"><input type="checkbox" id="rule-kuikae"><span><strong>喰い替えあり</strong><small>鳴いた牌と同じ牌種も捨てられる</small></span></label>
+        <label class="setting"><input type="checkbox" id="rule-tobi" checked><span><strong>飛びあり</strong><small>持ち点が0点未満になると対局終了</small></span></label>
+      </div>
+      <button class="primary" id="create-button" type="button">ルームを作る（東家）</button>
+      <div class="divider">または</div>
+      <form class="join-row" id="join-form">
+        <input class="room-input" id="room-input" maxlength="5" autocomplete="off" placeholder="対局コード" aria-label="対局コード">
+        <button class="secondary" type="submit">参加する</button>
+      </form>
+      <p class="error" id="lobby-error" role="alert"></p>
+    </section>
+
+    <section class="game" id="game">
+      <div class="game-top">
+        <div class="room-badge">ROOM <strong id="room-code"></strong> ・ あなたは<strong id="my-seat"></strong></div>
+        <button class="share-button" id="share-button" type="button">招待リンクをコピー</button>
+      </div>
+      <div class="status waiting" id="status" role="status" aria-live="polite"></div>
+      <div class="match-meta">
+        <span class="meta-chip" id="round-chip"></span>
+        <span class="meta-chip" id="honba-chip"></span>
+        <span class="meta-chip" id="sticks-chip"></span>
+      </div>
+      <section class="table-panel">
+        <div class="players" id="players"></div>
+        <div class="dora-row">
+          <span class="dora-title">ドラ表示牌</span>
+          <span id="dora-indicators"></span>
+          <span class="wall-count" id="wall-count"></span>
+        </div>
+        <div class="hand-title">あなたの手牌</div>
+        <div class="hand" id="hand" aria-label="あなたの手牌"></div>
+        <div class="actions">
+          <label><input id="riichi-toggle" type="checkbox"> リーチ宣言して打牌</label>
+          <button class="primary" id="tsumo-button" type="button" hidden>ツモ</button>
+          <button class="secondary" id="next-button" type="button" hidden>次局へ</button>
+        </div>
+        <div class="reaction-options" id="kan-options"></div>
+        <div class="reaction-options" id="reaction-options"></div>
+      </section>
+      <p class="rule-summary" id="rule-summary"></p>
+      <div class="result" id="result" hidden></div>
+      <p class="error" id="game-error" role="alert"></p>
+    </section>
+  </main>
+
+  <script>
+    const lobby = document.getElementById("lobby");
+    const game = document.getElementById("game");
+    const lobbyError = document.getElementById("lobby-error");
+    const gameError = document.getElementById("game-error");
+    const roomInput = document.getElementById("room-input");
+    const createButton = document.getElementById("create-button");
+    const joinForm = document.getElementById("join-form");
+    const handElement = document.getElementById("hand");
+    const playersElement = document.getElementById("players");
+    const reactionElement = document.getElementById("reaction-options");
+    const kanElement = document.getElementById("kan-options");
+    const riichiToggle = document.getElementById("riichi-toggle");
+    const tsumoButton = document.getElementById("tsumo-button");
+    const nextButton = document.getElementById("next-button");
+    const resultElement = document.getElementById("result");
+    let session = null;
+    let state = null;
+    let polling = false;
+
+    async function api(path, body) {
+      let response;
+      try {
+        response = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+      } catch (error) {
+        if (error instanceof TypeError) {
+          throw new Error("通信サーバーに接続できません。サーバーURLを確認してください。");
+        }
+        throw error;
+      }
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.toLowerCase().includes("application/json")) {
+        throw new Error("麻雀APIではなくHTMLが返されました。サーバーを最新版に更新してください。");
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "通信に失敗しました。");
+      return result;
+    }
+
+    function tileNode(tile, extraClass) {
+      const node = document.createElement("span");
+      node.className = "tile" + (tile.red && state.settings.aka_dora ? " red" : "") + (extraClass ? " " + extraClass : "");
+      node.textContent = tile.label;
+      return node;
+    }
+
+    function renderPlayers() {
+      playersElement.replaceChildren();
+      for (const player of state.players) {
+        const card = document.createElement("section");
+        card.className = "player" + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "");
+        const head = document.createElement("div");
+        head.className = "player-head";
+        const title = document.createElement("strong");
+        title.textContent = `${player.wind}家${player.seat === state.dealer ? " ・ 親" : ""}${player.seat === session.seat ? " ・ あなた" : ""}`;
+        const points = document.createElement("span");
+        points.className = "player-points";
+        points.textContent = `${player.points.toLocaleString()}点`;
+        head.append(title, points);
+        const status = document.createElement("div");
+        status.className = "player-status";
+        status.textContent = !player.joined ? "参加待ち" : `${player.riichi ? "リーチ中" : "手牌 " + player.handCount + "枚"}`;
+        const melds = document.createElement("div");
+        melds.className = "melds";
+        for (const meld of player.melds) {
+          const label = document.createElement("span");
+          label.textContent = `${meld.type === "chi" ? "チー" : meld.type === "pon" ? "ポン" : "カン"} `;
+          meld.tiles.forEach(tile => label.append(tileNode(tile)));
+          melds.append(label);
+        }
+        const river = document.createElement("div");
+        river.className = "river";
+        for (const tile of player.river) {
+          river.append(tileNode(tile, (tile.tsumogiri ? "tsumogiri " : "") + (tile.riichi ? "riichi-discard" : "")));
+        }
+        card.append(head, status, melds, river);
+        playersElement.append(card);
+      }
+    }
+
+    function renderHand() {
+      handElement.replaceChildren();
+      const canDiscard = state.phase === "turn" && state.turnSeat === session.seat;
+      const legal = new Set(state.legalDiscards);
+      const riichiLegal = new Set(state.riichiDiscards);
+      riichiToggle.disabled = !state.riichiDiscards.length;
+      if (!state.riichiDiscards.length) riichiToggle.checked = false;
+      for (const tile of state.hand) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tile-button";
+        button.disabled = !canDiscard || !legal.has(tile.id) || (riichiToggle.checked && !riichiLegal.has(tile.id));
+        button.setAttribute("aria-label", `${tile.label}${riichiLegal.has(tile.id) ? "、リーチ可能" : ""}を捨てる`);
+        button.title = riichiLegal.has(tile.id) ? "この牌を捨ててリーチできます" : "この牌を捨てる";
+        button.append(tileNode(tile, riichiLegal.has(tile.id) ? "riichi-discard" : ""));
+        button.addEventListener("click", () => submitDiscard(tile.id));
+        handElement.append(button);
+      }
+    }
+
+    function renderReactionOptions() {
+      reactionElement.replaceChildren();
+      for (const option of state.reactionOptions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = option.action === "ron" ? "primary" : "secondary";
+        let label = option.label;
+        if (option.tiles.length) {
+          const labels = option.tiles.map(id => state.hand.find(tile => tile.id === id)?.label || "?");
+          label += `（${labels.join("・")}）`;
+        }
+        button.textContent = label;
+        button.addEventListener("click", () => submitResponse(option));
+        reactionElement.append(button);
+      }
+    }
+
+    function renderKanOptions() {
+      kanElement.replaceChildren();
+      for (const option of state.kanOptions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = option.label;
+        button.addEventListener("click", async () => {
+          try {
+            renderState(await api("/api/mahjong/kan", {
+              ...session,
+              action: option.action,
+              tiles: option.tiles
+            }));
+          } catch (error) {
+            gameError.textContent = error.message;
+          }
+        });
+        kanElement.append(button);
+      }
+    }
+
+    function renderResult() {
+      const result = state.result;
+      if (!result || state.phase !== "ended") {
+        resultElement.hidden = true;
+        resultElement.textContent = "";
+        return;
+      }
+      let text = state.message;
+      if (result.winners.length) {
+        text += "\n";
+        for (const seat of result.winners) {
+          const score = result.scores[String(seat)];
+          text += `${state.players[seat].wind}家: ${score.yaku.join("・")} / ${score.han}翻 ${score.fu}符 / ${score.points.toLocaleString()}点\n`;
+        }
+      } else {
+        text += `\nテンパイ: ${result.tenpai.map(seat => state.players[seat].wind + "家").join("、") || "なし"}`;
+      }
+      text += `\n持ち点: ${state.players.map(player => `${player.wind}家 ${player.points.toLocaleString()}点`).join(" / ")}`;
+      resultElement.textContent = text;
+      resultElement.hidden = false;
+    }
+
+    function renderState(nextState) {
+      state = nextState;
+      document.getElementById("room-code").textContent = state.room;
+      document.getElementById("my-seat").textContent = `${state.players[session.seat].wind}家`;
+      document.getElementById("round-chip").textContent = `${state.roundWind}場 ${state.handNumber}局`;
+      document.getElementById("honba-chip").textContent = `${state.honba}本場`;
+      document.getElementById("sticks-chip").textContent = `供託 ${state.riichiSticks}本`;
+      document.getElementById("wall-count").textContent = `山 ${state.wallCount}枚`;
+      const statusElement = document.getElementById("status");
+      statusElement.textContent = state.message;
+      statusElement.classList.toggle("waiting", state.waiting);
+      document.getElementById("dora-indicators").replaceChildren(...state.doraIndicators.map(tile => tileNode(tile)));
+      document.getElementById("rule-summary").textContent =
+        `ルール: 赤ドラ${state.settings.aka_dora ? "あり" : "なし"} ・ 喰いタン${state.settings.kuitan ? "あり" : "なし"} ・ 喰い替え${state.settings.kuikae ? "あり" : "なし"} ・ 飛び${state.settings.tobi ? "あり" : "なし"}（半荘）`;
+      renderPlayers();
+      renderHand();
+      renderReactionOptions();
+      renderKanOptions();
+      tsumoButton.hidden = !state.canTsumo;
+      nextButton.hidden = state.phase !== "ended" || state.matchOver;
+      gameError.textContent = "";
+      renderResult();
+    }
+
+    function enterGame(data) {
+      session = data;
+      sessionStorage.setItem("mahjong:" + data.room, JSON.stringify(data));
+      lobby.style.display = "none";
+      game.style.display = "block";
+      window.history.replaceState(null, "", "?room=" + encodeURIComponent(data.room));
+      poll();
+    }
+
+    async function poll() {
+      if (!session || polling) return;
+      polling = true;
+      try {
+        renderState(await api("/api/mahjong/state", session));
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        polling = false;
+        if (session) window.setTimeout(poll, 1200);
+      }
+    }
+
+    async function submitDiscard(tile) {
+      gameError.textContent = "";
+      try {
+        renderState(await api("/api/mahjong/discard", {
+          ...session,
+          tile,
+          riichi: riichiToggle.checked
+        }));
+        riichiToggle.checked = false;
+      } catch (error) {
+        gameError.textContent = error.message;
+      }
+    }
+
+    async function submitResponse(option) {
+      gameError.textContent = "";
+      try {
+        renderState(await api("/api/mahjong/respond", {
+          ...session,
+          action: option.action,
+          tiles: option.tiles
+        }));
+      } catch (error) {
+        gameError.textContent = error.message;
+      }
+    }
+
+    createButton.addEventListener("click", async () => {
+      createButton.disabled = true;
+      lobbyError.textContent = "";
+      try {
+        const settings = {
+          aka_dora: document.getElementById("rule-aka").checked,
+          kuitan: document.getElementById("rule-kuitan").checked,
+          kuikae: document.getElementById("rule-kuikae").checked,
+          tobi: document.getElementById("rule-tobi").checked
+        };
+        enterGame(await api("/api/mahjong/create", settings));
+      } catch (error) {
+        lobbyError.textContent = error.message;
+        createButton.disabled = false;
+      }
+    });
+
+    joinForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const room = roomInput.value.trim().toUpperCase();
+      if (!room) {
+        lobbyError.textContent = "対局コードを入力してください。";
+        return;
+      }
+      lobbyError.textContent = "";
+      try {
+        enterGame(await api("/api/mahjong/join", { room }));
+      } catch (error) {
+        lobbyError.textContent = error.message;
+      }
+    });
+
+    riichiToggle.addEventListener("change", renderHand);
+    tsumoButton.addEventListener("click", async () => {
+      try {
+        renderState(await api("/api/mahjong/tsumo", session));
+      } catch (error) {
+        gameError.textContent = error.message;
+      }
+    });
+    nextButton.addEventListener("click", async () => {
+      nextButton.disabled = true;
+      try {
+        renderState(await api("/api/mahjong/next", session));
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        nextButton.disabled = false;
+      }
+    });
+    document.getElementById("share-button").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", session.room);
+      try {
+        await navigator.clipboard.writeText(url.href);
+        button.textContent = "招待リンクをコピーしました";
+      } catch {
+        button.textContent = "対局コード: " + session.room;
+      }
+      window.setTimeout(() => { button.textContent = "招待リンクをコピー"; }, 2500);
+    });
+
+    const roomFromUrl = new URLSearchParams(window.location.search).get("room");
+    if (roomFromUrl) {
+      roomInput.value = roomFromUrl.toUpperCase();
+      const saved = sessionStorage.getItem("mahjong:" + roomFromUrl.toUpperCase());
+      const resume = saved ? JSON.parse(saved) : null;
+      const request = resume
+        ? api("/api/mahjong/state", resume).then(() => resume).catch(() => api("/api/mahjong/join", { room: roomFromUrl }))
+        : api("/api/mahjong/join", { room: roomFromUrl });
+      request.then(enterGame).catch(error => { lobbyError.textContent = error.message; });
+    }
+  </script>
+</body>
+</html>

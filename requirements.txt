@@ -1,1 +1,2 @@
 python-shogi==1.2.2
+mahjong==2.3.0

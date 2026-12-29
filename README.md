@@ -9,13 +9,13 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-チャットは `http://localhost:8000/chat.html`、将棋は `http://localhost:8000/shogi.html` で開きます。同じWi-Fiの端末からは、起動時に表示されるIPアドレスを使ってアクセスします。
+チャットは `http://localhost:8000/chat.html`、将棋は `http://localhost:8000/shogi.html`、四人麻雀は `http://localhost:8000/mahjong.html` で開きます。同じWi-Fiの端末からは、起動時に表示されるIPアドレスを使ってアクセスします。
 
 ## インターネットに公開する
 
 GitHub PagesはHTML/CSS/JavaScriptを配信する静的ホスティングのため、Pythonの `server.py` は動きません。Pythonを実行できるWeb Serviceに、このリポジトリ一式をデプロイしてください。
 
-`requirements.txt` には将棋の合法手判定に使う `python-shogi` が含まれています。
+`requirements.txt` には将棋の合法手判定に使う `python-shogi` と、麻雀の役・点数・シャンテン判定に使う `mahjong` が含まれています。
 
 Renderを使う場合の設定例:
 
@@ -32,4 +32,5 @@ Renderを使う場合の設定例:
 - メッセージは直近100件をメモリーに保持します。サーバー再起動・再デプロイで消去されます。
 - この試作は匿名の単一公開ルームです。アクセスできる人は誰でも投稿・閲覧できます。個人情報や秘密は送らないでください。
 - 対局ルームとチャット履歴はサーバーのメモリー上にあり、サーバー再起動・休止で消去されます。
+- 麻雀は招待コードで4人が参加してから半荘を開始します。赤ドラ、喰いタン、喰い替え、飛び終了はルーム作成時に選択し、局開始後は変更できません。打牌、リーチ、ツモ・ロン、チー・ポン・カンに対応しています。
 - 複数インスタンスでの運用、ログイン、通報・モデレーション、永続保存には対応していません。
