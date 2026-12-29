@@ -107,8 +107,8 @@
     .river.table-river .tile-honor { font-size: 21px; }
     .river.table-river .tile.riichi-discard { transform: rotate(90deg); }
     .river.table-river.seat-top { transform: rotate(180deg); }
-    .river.table-river.seat-right { transform: rotate(90deg); }
-    .river.table-river.seat-left { transform: rotate(-90deg); }
+    .river.table-river.seat-right { transform: rotate(-90deg); }
+    .river.table-river.seat-left { transform: rotate(90deg); }
     .dora-row { justify-content: flex-start; margin-top: 12px; }
     .dora-title { color: #b8c5b9; font-size: 12px; }
     .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
@@ -352,7 +352,7 @@
         4: [[0, 0], [2, 0], [0, 2], [2, 2]],
         5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
         6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]],
-        7: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2], [1, 0]],
+        7: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2], [1, 1]],
         8: [[0, 0], [0, 1], [0, 2], [0, 3], [2, 0], [2, 1], [2, 2], [2, 3]],
         9: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
       };
@@ -360,24 +360,53 @@
       const hasFourthRow = positions.some(([, row]) => row === 3);
       const xs = hasFourthRow ? [11, 21, 31] : [9, 21, 33];
       const ys = hasFourthRow ? [6, 17, 28, 39] : [8, 23, 38];
+      const makeElement = (name, attributes) => {
+        const element = document.createElementNS(namespace, name);
+        for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
+        return element;
+      };
+
+      if (suit === "sou" && rank === 1) {
+        const bird = makeElement("g", { "stroke-linecap": "round", "stroke-linejoin": "round" });
+        bird.append(
+          makeElement("path", { d: "M17 27 Q11 23 6 22 Q10 28 7 34 Q13 32 19 30 Z", fill: "#32804d", stroke: "#205b39", "stroke-width": "1" }),
+          makeElement("ellipse", { cx: "21", cy: "27", rx: "8", ry: "5.5", fill: "#3d8b50", stroke: "#205b39", "stroke-width": "1" }),
+          makeElement("path", { d: "M15 26 Q17 19 24 21 Q28 22 28 25 Q22 28 17 29 Z", fill: "#284d91", stroke: "#1d3c70", "stroke-width": ".8" }),
+          makeElement("path", { d: "M20 24 Q22 21 25 22 M18 26 Q21 23 24 24", fill: "none", stroke: "#c5d5e0", "stroke-width": ".8" }),
+          makeElement("circle", { cx: "27", cy: "19", r: "3.8", fill: "#3d8b50", stroke: "#205b39", "stroke-width": ".8" }),
+          makeElement("path", { d: "M24 15 Q26 11 28 15 Q30 11 31 16", fill: "#c13a35", stroke: "#8e2928", "stroke-width": ".7" }),
+          makeElement("path", { d: "M30 19 L35 20.5 L30 22 Z", fill: "#d8a842", stroke: "#96702e", "stroke-width": ".6" }),
+          makeElement("circle", { cx: "28", cy: "18.5", r: ".65", fill: "#18251b" }),
+          makeElement("path", { d: "M18 32 L17 36 M23 32 L24 36 M15 36 L18 36 M22 36 L25 36", fill: "none", stroke: "#9b7132", "stroke-width": "1.1" }),
+          makeElement("path", { d: "M11 24 Q7 18 10 15 Q14 18 15 22 M13 30 Q8 32 8 36", fill: "none", stroke: "#317746", "stroke-width": "1.4" })
+        );
+        svg.append(bird);
+        return svg;
+      }
+
       positions.forEach(([column, row], index) => {
         if (suit === "pin") {
-          const circle = document.createElementNS(namespace, "circle");
-          circle.setAttribute("cx", String(xs[column]));
-          circle.setAttribute("cy", String(ys[row]));
-          circle.setAttribute("r", "4.3");
-          circle.setAttribute("fill", ["#bb3b35", "#278051", "#294d96"][index % 3]);
-          circle.setAttribute("stroke", "#f7f3dc");
-          circle.setAttribute("stroke-width", "0.8");
-          svg.append(circle);
+          const cx = xs[column];
+          const cy = ys[row];
+          const color = ["#bb3b35", "#278051", "#294d96"][index % 3];
+          svg.append(
+            makeElement("circle", { cx, cy, r: "5.1", fill: "#a98b51", opacity: ".8" }),
+            makeElement("circle", { cx, cy, r: "4.6", fill: "#fff8e4", stroke: "#7d6941", "stroke-width": ".65" }),
+            makeElement("circle", { cx, cy, r: "3.8", fill: color, stroke: "#eee0bc", "stroke-width": ".75" }),
+            makeElement("circle", { cx, cy, r: "2.35", fill: "#fff5d8" }),
+            makeElement("circle", { cx, cy, r: "1.35", fill: color })
+          );
         } else {
-          const bamboo = document.createElementNS(namespace, "rect");
-          bamboo.setAttribute("x", String(xs[column] - 2.5));
-          bamboo.setAttribute("y", String(ys[row] - 6));
-          bamboo.setAttribute("width", "5");
-          bamboo.setAttribute("height", "12");
-          bamboo.setAttribute("rx", "2.5");
-          bamboo.setAttribute("fill", ["#278051", "#294d96", "#bb3b35"][index % 3]);
+          const cx = xs[column];
+          const cy = ys[row];
+          const color = ["#34784d", "#2d7645", "#244d92", "#347c56", "#bd3d37"][index % 5];
+          const bamboo = makeElement("g", {});
+          bamboo.append(
+            makeElement("rect", { x: cx - 3.2, y: cy - 6.5, width: "6.4", height: "13", rx: "3", fill: "#1d5035", stroke: "#173e2a", "stroke-width": ".65" }),
+            makeElement("rect", { x: cx - 2.3, y: cy - 5.5, width: "4.6", height: "11", rx: "2.2", fill: color }),
+            makeElement("path", { d: `M${cx - 2.1} ${cy - 2.5} Q${cx} ${cy - 1.8} ${cx + 2.1} ${cy - 2.5} M${cx - 2.1} ${cy + 2.5} Q${cx} ${cy + 1.8} ${cx + 2.1} ${cy + 2.5}`, fill: "none", stroke: "#d8d5a5", "stroke-width": ".9" }),
+            makeElement("path", { d: `M${cx - 2.2} ${cy - 4.2} Q${cx - 4} ${cy - 5.5} ${cx - 4.2} ${cy - 7} M${cx + 2.2} ${cy + 4.2} Q${cx + 4} ${cy + 5.5} ${cx + 4.2} ${cy + 7}`, fill: "none", stroke: "#397448", "stroke-width": ".9" })
+          );
           svg.append(bamboo);
         }
       });
