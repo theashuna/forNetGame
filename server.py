@@ -262,6 +262,11 @@ class GameHandler(BaseHTTPRequestHandler):
                     "/api/mahjong/tsumo": (mahjong_game.declare_tsumo, 200),
                     "/api/mahjong/kan": (mahjong_game.declare_kan, 200),
                     "/api/mahjong/next": (mahjong_game.next_hand, 200),
+                    "/api/mahjong/save": (mahjong_game.export_save, 200),
+                    "/api/mahjong/load": (mahjong_game.load_save, 201),
+                    "/api/mahjong/handover": (mahjong_game.create_handover, 200),
+                    "/api/mahjong/cancel_handover": (mahjong_game.cancel_handover, 200),
+                    "/api/mahjong/takeover": (mahjong_game.takeover_seat, 200),
                 }
                 action = actions.get(path)
                 if action is None:

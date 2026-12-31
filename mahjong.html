@@ -43,6 +43,19 @@
     .primary { width: 100%; }
     .secondary { border-color: #4a6654; background: #24352a; }
     .join-row { display: flex; gap: 8px; margin-top: 15px; }
+    .save-load { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
+    .save-load strong { font-size: 13px; color: #e7c976; }
+    .save-load small { color: #9bab9d; font-size: 11px; line-height: 1.4; }
+    .save-load input[type="file"] { width: 100%; color: #cfdbcf; font-size: 12px; }
+    .load-preview { margin: 0; color: #cfdbcf; font-size: 12px; line-height: 1.4; }
+    .load-preview:empty { display: none; }
+    .handover-panel { margin-top: 12px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; color: #cfdbcf; font-size: 12px; }
+    .handover-panel summary { padding: 10px 12px; cursor: pointer; color: #e7c976; font-weight: 700; }
+    .handover-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+    .handover-body small { color: #9bab9d; font-size: 11px; line-height: 1.4; }
+    .handover-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .handover-controls select { padding: 7px 9px; border: 1px solid #526456; border-radius: 8px; background: #101713; color: #e5eee5; font: inherit; }
+    .handover-url { width: 100%; padding: 8px 10px; border: 1px solid #526456; border-radius: 8px; background: #101713; color: #fff0bd; font-size: 12px; }
     .room-input { flex: 1; min-width: 0; padding: 8px 11px; border: 1px solid #526456; border-radius: 9px; background: #101713; color: white; font-size: 18px; letter-spacing: .15em; text-transform: uppercase; }
     .divider { margin: 14px 0; text-align: center; color: #9bab9d; font-size: 12px; }
     .error { min-height: 19px; margin: 10px 0 0 !important; color: #ff9a9a !important; font-size: 13px; }
@@ -335,6 +348,14 @@
         <input class="room-input" id="room-input" maxlength="5" autocomplete="off" placeholder="対局コード" aria-label="対局コード">
         <button class="secondary" type="submit">参加する</button>
       </form>
+      <div class="divider">または</div>
+      <div class="save-load">
+        <strong>セーブデータから再開</strong>
+        <small>局終了時に保存したJSONファイルを選ぶと、元の卓コード（空いている場合）を再利用して次局の参加待ちルームを作ります。</small>
+        <input type="file" id="load-file" accept=".json,application/json" aria-label="セーブデータファイル">
+        <p class="load-preview" id="load-preview"></p>
+        <button class="secondary" id="load-button" type="button">セーブデータから再開</button>
+      </div>
       <p class="error" id="lobby-error" role="alert"></p>
     </section>
 
@@ -372,11 +393,24 @@
           <label><input id="riichi-toggle" type="checkbox"> リーチ宣言して打牌</label>
           <button class="primary" id="tsumo-button" type="button" hidden>ツモ</button>
           <button class="secondary" id="next-button" type="button" hidden>次局へ</button>
+          <button class="secondary" id="save-button" type="button" hidden>この局でセーブ（JSON）</button>
         </div>
         <div class="reaction-options" id="kan-options"></div>
         <div class="reaction-options" id="reaction-options"></div>
       </section>
       <p class="rule-summary" id="rule-summary"></p>
+      <details class="handover-panel" id="handover-panel">
+        <summary>席の交代（中座対応）</summary>
+        <div class="handover-body">
+          <small>1回限りの交代用リンクを発行できます。新しい参加者がリンクを開くとその席を引き継ぎ、他の3人は対局をそのまま続けられます（前の人の画面は操作できなくなります）。</small>
+          <div class="handover-controls">
+            <select id="handover-seat-select" aria-label="交代する席" hidden></select>
+            <button class="secondary" id="handover-create-button" type="button">交代リンクを発行</button>
+            <button class="secondary" id="handover-cancel-button" type="button" hidden>発行を取り消す</button>
+          </div>
+          <input class="handover-url" id="handover-url" type="text" readonly hidden aria-label="交代用リンク">
+        </div>
+      </details>
       <div class="result" id="result" hidden></div>
       <p class="error" id="game-error" role="alert"></p>
     </section>
@@ -390,6 +424,9 @@
     const roomInput = document.getElementById("room-input");
     const createButton = document.getElementById("create-button");
     const joinForm = document.getElementById("join-form");
+    const loadFileInput = document.getElementById("load-file");
+    const loadPreview = document.getElementById("load-preview");
+    const loadButton = document.getElementById("load-button");
     const gameRiverLayout = document.getElementById("game-river-layout");
     const tablePanel = document.querySelector(".table-panel");
     const tableBoard = document.getElementById("table-board");
@@ -400,10 +437,20 @@
     const riichiToggle = document.getElementById("riichi-toggle");
     const tsumoButton = document.getElementById("tsumo-button");
     const nextButton = document.getElementById("next-button");
+    const saveButton = document.getElementById("save-button");
+    const handoverPanel = document.getElementById("handover-panel");
+    const handoverSeatSelect = document.getElementById("handover-seat-select");
+    const handoverCreateButton = document.getElementById("handover-create-button");
+    const handoverCancelButton = document.getElementById("handover-cancel-button");
+    const handoverUrlInput = document.getElementById("handover-url");
     const resultElement = document.getElementById("result");
     let session = null;
     let state = null;
     let polling = false;
+    let pollTimer = null;
+    let saveFeedbackTimer = null;
+    let pendingSaveData = null;
+    let lastHandoverTarget = null;
     const riverLayoutPreferenceKey = "mahjong.riverLayout";
     const riverLayoutInputs = Array.from(document.querySelectorAll('input[name="river-layout"]'));
     let riverLayoutPreference = localStorage.getItem(riverLayoutPreferenceKey) === "table" ? "table" : "compact";
@@ -445,7 +492,11 @@
         throw new Error("麻雀APIではなくHTMLが返されました。サーバーを最新版に更新してください。");
       }
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "通信に失敗しました。");
+      if (!response.ok) {
+        const error = new Error(result.error || "通信に失敗しました。");
+        error.status = response.status;
+        throw error;
+      }
       return result;
     }
 
@@ -864,7 +915,8 @@
         head.append(title, points);
         const status = document.createElement("div");
         status.className = "player-status";
-        status.textContent = !player.joined ? "参加待ち" : `${player.riichi ? "リーチ中" : "手牌 " + player.handCount + "枚"}`;
+        const baseStatus = !player.joined ? "参加待ち" : `${player.riichi ? "リーチ中" : "手牌 " + player.handCount + "枚"}`;
+        status.textContent = player.handoverPending ? `${baseStatus}・交代待ち` : baseStatus;
         const melds = document.createElement("div");
         melds.className = "melds";
         for (const meld of player.melds) {
@@ -988,29 +1040,73 @@
       renderKanOptions();
       tsumoButton.hidden = !state.canTsumo;
       nextButton.hidden = state.phase !== "ended" || state.matchOver;
+      saveButton.hidden = !state.canSave;
+      renderHandoverControls();
       gameError.textContent = "";
       renderResult();
     }
 
+    function renderHandoverControls() {
+      handoverPanel.hidden = Boolean(state.matchOver);
+      const isHost = session && session.seat === 0;
+      handoverSeatSelect.hidden = !isHost;
+      if (isHost) {
+        const previousValue = handoverSeatSelect.value;
+        handoverSeatSelect.replaceChildren();
+        for (const player of state.players) {
+          if (!player.joined) continue;
+          const option = document.createElement("option");
+          option.value = String(player.seat);
+          option.textContent = `${player.wind}家${player.seat === session.seat ? "（あなた）" : ""}`;
+          handoverSeatSelect.append(option);
+        }
+        if (previousValue && Array.from(handoverSeatSelect.options).some(opt => opt.value === previousValue)) {
+          handoverSeatSelect.value = previousValue;
+        } else {
+          handoverSeatSelect.value = String(session.seat);
+        }
+      }
+      const targetSeat = isHost && handoverSeatSelect.value !== "" ? Number(handoverSeatSelect.value) : session.seat;
+      const targetPending = Boolean(state.players[targetSeat] && state.players[targetSeat].handoverPending);
+      handoverCancelButton.hidden = !targetPending;
+      if (!targetPending && lastHandoverTarget === targetSeat) {
+        handoverUrlInput.hidden = true;
+        handoverUrlInput.value = "";
+        lastHandoverTarget = null;
+      }
+    }
+
     function enterGame(data) {
       session = data;
-      sessionStorage.setItem("mahjong:" + data.room, JSON.stringify(data));
+      sessionStorage.setItem("mahjong:" + data.room, JSON.stringify({
+        room: data.room,
+        token: data.token,
+        seat: data.seat
+      }));
       lobby.style.display = "none";
       game.style.display = "block";
       window.history.replaceState(null, "", "?room=" + encodeURIComponent(data.room));
+      window.clearTimeout(pollTimer);
       poll();
     }
 
     async function poll() {
       if (!session || polling) return;
       polling = true;
+      let stopPolling = false;
       try {
         renderState(await api("/api/mahjong/state", session));
       } catch (error) {
-        gameError.textContent = error.message;
+        if (error.status === 403) {
+          gameError.textContent = "この席は別の参加者に交代されたか、セッションが無効になりました。";
+          stopPolling = true;
+          session = null;
+        } else {
+          gameError.textContent = error.message;
+        }
       } finally {
         polling = false;
-        if (session) window.setTimeout(poll, 1200);
+        if (session && !stopPolling) pollTimer = window.setTimeout(poll, 1200);
       }
     }
 
@@ -1073,6 +1169,46 @@
       }
     });
 
+    loadFileInput.addEventListener("change", async () => {
+      pendingSaveData = null;
+      loadPreview.textContent = "";
+      lobbyError.textContent = "";
+      const file = loadFileInput.files && loadFileInput.files[0];
+      if (!file) return;
+      if (file.size > 4096) {
+        lobbyError.textContent = "セーブデータのファイルサイズが大きすぎます。";
+        return;
+      }
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object") throw new Error("形式が不正です。");
+        pendingSaveData = parsed;
+        if (typeof parsed.summary === "string" && parsed.summary) {
+          const roomNote = typeof parsed.room === "string" && parsed.room ? `（元コード: ${parsed.room}）` : "";
+          loadPreview.textContent = `再開内容${roomNote}: ${parsed.summary}`;
+        } else {
+          loadPreview.textContent = "読み込み準備完了: " + file.name;
+        }
+      } catch {
+        lobbyError.textContent = "JSON形式のセーブデータを読み込めませんでした。";
+      }
+    });
+
+    loadButton.addEventListener("click", async () => {
+      lobbyError.textContent = "";
+      if (!pendingSaveData) {
+        lobbyError.textContent = "セーブデータのJSONファイルを選択してください。";
+        return;
+      }
+      loadButton.disabled = true;
+      try {
+        enterGame(await api("/api/mahjong/load", { save: pendingSaveData }));
+      } catch (error) {
+        lobbyError.textContent = error.message;
+        loadButton.disabled = false;
+      }
+    });
+
     riichiToggle.addEventListener("change", renderHand);
     tsumoButton.addEventListener("click", async () => {
       try {
@@ -1091,6 +1227,31 @@
         nextButton.disabled = false;
       }
     });
+    saveButton.addEventListener("click", async () => {
+      saveButton.disabled = true;
+      gameError.textContent = "";
+      try {
+        const result = await api("/api/mahjong/save", session);
+        const blob = new Blob([JSON.stringify(result.save, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = result.filename || "mahjong-save.json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        saveButton.textContent = "セーブしました";
+        window.clearTimeout(saveFeedbackTimer);
+        saveFeedbackTimer = window.setTimeout(() => {
+          saveButton.textContent = "この局でセーブ（JSON）";
+        }, 2500);
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
     document.getElementById("share-button").addEventListener("click", async event => {
       const button = event.currentTarget;
       const url = new URL(window.location.href);
@@ -1104,8 +1265,70 @@
       window.setTimeout(() => { button.textContent = "招待リンクをコピー"; }, 2500);
     });
 
-    const roomFromUrl = new URLSearchParams(window.location.search).get("room");
-    if (roomFromUrl) {
+    handoverSeatSelect.addEventListener("change", () => {
+      if (state) renderHandoverControls();
+    });
+    handoverCreateButton.addEventListener("click", async () => {
+      handoverCreateButton.disabled = true;
+      gameError.textContent = "";
+      const targetSeat = session.seat === 0 && handoverSeatSelect.value !== "" ? Number(handoverSeatSelect.value) : session.seat;
+      try {
+        const result = await api("/api/mahjong/handover", { ...session, targetSeat });
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.searchParams.set("room", result.room);
+        url.searchParams.set("takeover", result.handover);
+        handoverUrlInput.value = url.href;
+        handoverUrlInput.hidden = false;
+        lastHandoverTarget = result.seat;
+        try {
+          await navigator.clipboard.writeText(url.href);
+          handoverCreateButton.textContent = `${result.wind}家の交代リンクをコピーしました`;
+        } catch {
+          handoverCreateButton.textContent = `${result.wind}家の交代リンクを発行しました`;
+        }
+        window.setTimeout(() => { handoverCreateButton.textContent = "交代リンクを発行"; }, 2500);
+        if (state && state.players[result.seat]) {
+          state.players[result.seat].handoverPending = true;
+          renderHandoverControls();
+          renderPlayers();
+        }
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        handoverCreateButton.disabled = false;
+      }
+    });
+    handoverCancelButton.addEventListener("click", async () => {
+      handoverCancelButton.disabled = true;
+      gameError.textContent = "";
+      const targetSeat = session.seat === 0 && handoverSeatSelect.value !== "" ? Number(handoverSeatSelect.value) : session.seat;
+      try {
+        await api("/api/mahjong/cancel_handover", { ...session, targetSeat });
+        handoverUrlInput.hidden = true;
+        handoverUrlInput.value = "";
+        lastHandoverTarget = null;
+        if (state && state.players[targetSeat]) {
+          state.players[targetSeat].handoverPending = false;
+          renderHandoverControls();
+          renderPlayers();
+        }
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        handoverCancelButton.disabled = false;
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomFromUrl = urlParams.get("room");
+    const takeoverFromUrl = urlParams.get("takeover");
+    if (roomFromUrl && takeoverFromUrl) {
+      roomInput.value = roomFromUrl.toUpperCase();
+      api("/api/mahjong/takeover", { room: roomFromUrl, handover: takeoverFromUrl })
+        .then(enterGame)
+        .catch(error => { lobbyError.textContent = error.message; });
+    } else if (roomFromUrl) {
       roomInput.value = roomFromUrl.toUpperCase();
       const saved = sessionStorage.getItem("mahjong:" + roomFromUrl.toUpperCase());
       const resume = saved ? JSON.parse(saved) : null;

@@ -202,6 +202,165 @@ class MahjongGameTests(unittest.TestCase):
         room["last_draw"] = base_hand[3]
         self.assertEqual(mahjong_game._kan_options(room, 0), [])
 
+    def test_save_and_load_only_at_round_end_and_resume_next_hand(self):
+        self.start_game()
+        # 対局中はセーブ不可
+        self.assertFalse(mahjong_game.get_state(self.host)["canSave"])
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.export_save(self.host)
+        self.assertEqual(error.exception.status, 409)
+
+        # 親流れの局終了状態を準備
+        room = mahjong_game.ROOMS[self.host["room"]]
+        room["points"] = [24000, 26000, 25000, 24000]
+        room["riichi_sticks"] = 1
+        room["honba"] = 2
+        room["round_wind"] = 0
+        room["hand_number"] = 2
+        room["dealer"] = 1
+        mahjong_game._end_round(room, {
+            "type": "draw",
+            "winners": [],
+            "loser": None,
+            "scores": {},
+            "repeat_dealer": False,
+            "tenpai": [],
+        }, "流局")
+
+        self.assertTrue(mahjong_game.get_state(self.host)["canSave"])
+        exported = mahjong_game.export_save(self.host)
+        save_data = exported["save"]
+        self.assertEqual(save_data["next"], {
+            "round_wind": 0,
+            "hand_number": 3,
+            "dealer": 2,
+            "honba": 0,
+            "riichi_sticks": 1,
+            "points": [24000, 26000, 25000, 24000],
+        })
+        self.assertNotIn("hands", save_data)
+        self.assertNotIn("wall", save_data)
+
+        # ロードすると新しい待機ルームになり、4人そろうと次局から開始（元コード使用中なら新コード発行）
+        self.assertEqual(save_data["room"], self.host["room"])
+        restored_host = mahjong_game.load_save({"save": save_data})
+        self.assertNotEqual(restored_host["room"], self.host["room"])
+        self.assertFalse(restored_host["reusedRoom"])
+        waiting = mahjong_game.get_state(restored_host)
+        self.assertTrue(waiting["waiting"])
+        self.assertEqual(waiting["handNumber"], 3)
+        self.assertEqual(waiting["dealer"], 2)
+        self.assertEqual(waiting["riichiSticks"], 1)
+        self.assertEqual([p["points"] for p in waiting["players"]], [24000, 26000, 25000, 24000])
+
+        for _ in range(3):
+            mahjong_game.join_game({"room": restored_host["room"]})
+        started = mahjong_game.get_state(restored_host)
+        self.assertFalse(started["waiting"])
+        self.assertEqual(started["phase"], "turn")
+        self.assertEqual(started["turnSeat"], 2)
+        self.assertEqual(started["handNumber"], 3)
+        self.assertEqual(started["honba"], 0)
+        self.assertEqual(started["riichiSticks"], 1)
+
+        # 元ルームが消えた状態（再起動後など）でロードすると同じ招待コードを再利用
+        del mahjong_game.ROOMS[self.host["room"]]
+        reused_host = mahjong_game.load_save({"save": save_data})
+        self.assertEqual(reused_host["room"], self.host["room"])
+        self.assertTrue(reused_host["reusedRoom"])
+
+    def test_handover_and_takeover_replaces_only_target_player(self):
+        self.start_game()
+        # 一般プレイヤーが他家の交代リンク発行を試みると拒否される
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.create_handover({**self.players[1], "targetSeat": 2})
+        self.assertEqual(error.exception.status, 403)
+
+        # 南家(seat 1)が自分用の交代リンクを発行
+        handover = mahjong_game.create_handover(self.players[1])
+        self.assertEqual(handover["seat"], 1)
+        self.assertTrue(mahjong_game.get_state(self.players[0])["players"][1]["handoverPending"])
+
+        # 交代完了：同じ卓コード・同じ席1のまま新トークンに切り替わる
+        replacement = mahjong_game.takeover_seat({
+            "room": self.host["room"],
+            "handover": handover["handover"],
+        })
+        self.assertEqual(replacement["room"], self.host["room"])
+        self.assertEqual(replacement["seat"], 1)
+        self.assertNotEqual(replacement["token"], self.players[1]["token"])
+        self.assertFalse(mahjong_game.get_state(self.players[0])["players"][1]["handoverPending"])
+
+        # 旧トークンは無効化され、交代リンクも1回限りで再利用不可
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.get_state(self.players[1])
+        self.assertEqual(error.exception.status, 403)
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.takeover_seat({
+                "room": self.host["room"],
+                "handover": handover["handover"],
+            })
+        self.assertEqual(error.exception.status, 403)
+
+        # 他の3人は影響を受けず、新プレイヤーが席1の情報をそのまま見られる
+        self.assertEqual(mahjong_game.get_state(self.players[0])["phase"], "turn")
+        self.assertEqual(mahjong_game.get_state(replacement)["seat"], 1)
+
+        # ホストは他家(seat 2)の交代リンクを発行・取消できる
+        host_handover = mahjong_game.create_handover({**self.host, "targetSeat": 2})
+        mahjong_game.cancel_handover({**self.host, "targetSeat": 2})
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.takeover_seat({
+                "room": self.host["room"],
+                "handover": host_handover["handover"],
+            })
+        self.assertEqual(error.exception.status, 403)
+
+    def test_save_rejected_when_match_ends_after_south_four(self):
+        self.start_game()
+        room = mahjong_game.ROOMS[self.host["room"]]
+        room["round_wind"] = 1
+        room["hand_number"] = 4
+        room["dealer"] = 3
+        mahjong_game._end_round(room, {
+            "type": "draw",
+            "winners": [],
+            "loser": None,
+            "scores": {},
+            "repeat_dealer": False,
+            "tenpai": [],
+        }, "流局")
+        self.assertFalse(mahjong_game.get_state(self.host)["canSave"])
+        with self.assertRaises(mahjong_game.MahjongGameError) as error:
+            mahjong_game.export_save(self.host)
+        self.assertEqual(error.exception.status, 409)
+
+        # 連荘なら南4局でもセーブ可
+        room["last_result"]["repeat_dealer"] = True
+        self.assertTrue(mahjong_game.get_state(self.host)["canSave"])
+        save_data = mahjong_game.export_save(self.host)["save"]
+        self.assertEqual(save_data["next"]["round_wind"], 1)
+        self.assertEqual(save_data["next"]["hand_number"], 4)
+        self.assertEqual(save_data["next"]["honba"], 1)
+
+    def test_invalid_save_data_is_rejected(self):
+        with self.assertRaises(mahjong_game.MahjongGameError):
+            mahjong_game.load_save({"save": {"format": "wrong", "version": 1}})
+        with self.assertRaises(mahjong_game.MahjongGameError):
+            mahjong_game.load_save({"save": {
+                "format": mahjong_game.SAVE_FORMAT,
+                "version": mahjong_game.SAVE_VERSION,
+                "settings": {"aka_dora": True, "kuitan": True, "kuikae": False, "tobi": True},
+                "next": {
+                    "round_wind": 0,
+                    "hand_number": 1,
+                    "dealer": 0,
+                    "honba": 0,
+                    "riichi_sticks": 0,
+                    "points": [25000, 25000, 25000, -100],
+                },
+            }})
+
 
 if __name__ == "__main__":
     unittest.main()

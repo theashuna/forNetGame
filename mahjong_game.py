@@ -16,6 +16,8 @@ ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 ROOMS = {}
 ROOMS_LOCK = threading.Lock()
 ROOM_TTL_SECONDS = 21600
+SAVE_FORMAT = "fornetgame-mahjong-save"
+SAVE_VERSION = 1
 WINDS = (EAST, SOUTH, WEST, NORTH)
 WIND_NAMES = ("東", "南", "西", "北")
 TILE_NAMES = (
@@ -326,6 +328,235 @@ def declare_kan(data):
         return _public_state(code, room, seat)
 
 
+def _compute_next_hand(room):
+    if room.get("phase") != "ended" or room.get("match_over"):
+        return None
+    result = room.get("last_result")
+    if not isinstance(result, dict):
+        return None
+    if room["settings"]["tobi"] and any(points < 0 for points in room["points"]):
+        return None
+    round_wind = room["round_wind"]
+    hand_number = room["hand_number"]
+    dealer = room["dealer"]
+    honba = room["honba"]
+    if result.get("repeat_dealer", False):
+        honba += 1
+    else:
+        honba = 0
+        dealer = (dealer + 1) % 4
+        hand_number += 1
+        if hand_number > 4:
+            hand_number = 1
+            round_wind += 1
+        if round_wind > 1:
+            return None
+    return {
+        "round_wind": round_wind,
+        "hand_number": hand_number,
+        "dealer": dealer,
+        "honba": honba,
+        "riichi_sticks": room["riichi_sticks"],
+        "points": list(room["points"]),
+    }
+
+
+def _validate_save_data(save):
+    if not isinstance(save, dict):
+        _error("セーブデータの形式が正しくありません。")
+    if save.get("format") != SAVE_FORMAT or save.get("version") != SAVE_VERSION:
+        _error("対応していないセーブデータ形式です。")
+    raw_settings = save.get("settings")
+    if not isinstance(raw_settings, dict):
+        _error("セーブデータのルール設定が不正です。")
+    required_settings = ("aka_dora", "kuitan", "kuikae", "tobi")
+    settings = {}
+    for name in required_settings:
+        value = raw_settings.get(name)
+        if type(value) is not bool:
+            _error("セーブデータのルール設定が不正です。")
+        settings[name] = value
+
+    raw_next = save.get("next")
+    if not isinstance(raw_next, dict):
+        _error("セーブデータの進行情報が不正です。")
+    round_wind = raw_next.get("round_wind")
+    hand_number = raw_next.get("hand_number")
+    dealer = raw_next.get("dealer")
+    honba = raw_next.get("honba")
+    riichi_sticks = raw_next.get("riichi_sticks")
+    points = raw_next.get("points")
+    if type(round_wind) is not int or round_wind not in (0, 1):
+        _error("セーブデータの場風が不正です。")
+    if type(hand_number) is not int or not (1 <= hand_number <= 4):
+        _error("セーブデータの局数が不正です。")
+    if type(dealer) is not int or not (0 <= dealer <= 3):
+        _error("セーブデータの親情報が不正です。")
+    if type(honba) is not int or not (0 <= honba <= 100):
+        _error("セーブデータの本場数が不正です。")
+    if type(riichi_sticks) is not int or not (0 <= riichi_sticks <= 100):
+        _error("セーブデータの供託本数が不正です。")
+    if (
+        not isinstance(points, list)
+        or len(points) != 4
+        or any(type(value) is not int or not (-500000 <= value <= 500000) for value in points)
+    ):
+        _error("セーブデータの持ち点が不正です。")
+    if settings["tobi"] and any(value < 0 for value in points):
+        _error("飛び終了状態のセーブデータは再開できません。")
+    raw_room = save.get("room")
+    preferred_room = None
+    if raw_room is not None:
+        if not isinstance(raw_room, str):
+            _error("セーブデータのルームコードが不正です。")
+        candidate = raw_room.strip().upper()
+        if candidate:
+            if len(candidate) != 5 or any(ch not in ROOM_CODE_ALPHABET for ch in candidate):
+                _error("セーブデータのルームコード形式が不正です。")
+            preferred_room = candidate
+
+    return settings, {
+        "round_wind": round_wind,
+        "hand_number": hand_number,
+        "dealer": dealer,
+        "honba": honba,
+        "riichi_sticks": riichi_sticks,
+        "points": list(points),
+    }, preferred_room
+
+
+def export_save(data):
+    code, room, seat = _authorized_room(data)
+    with ROOMS_LOCK:
+        if room.get("phase") != "ended":
+            _error("局終了時のみセーブできます。", 409)
+        if room.get("match_over"):
+            _error("対局が終了しているためセーブできません。", 409)
+        next_state = _compute_next_hand(room)
+        if next_state is None:
+            _error("この局で対局が終了するためセーブできません。", 409)
+        wind_label = WIND_NAMES[next_state["round_wind"]]
+        point_summary = "・".join(
+            f"{WIND_NAMES[(index - next_state['dealer']) % 4]}家{next_state['points'][index]:,}点"
+            for index in range(4)
+        )
+        save = {
+            "format": SAVE_FORMAT,
+            "version": SAVE_VERSION,
+            "room": code,
+            "savedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "settings": dict(room["settings"]),
+            "next": next_state,
+            "summary": f"{wind_label}場{next_state['hand_number']}局 {next_state['honba']}本場 / 供託{next_state['riichi_sticks']}本 / {point_summary}",
+        }
+        wind_key = "east" if next_state["round_wind"] == 0 else "south"
+        filename = f"mahjong-{code}-{wind_key}{next_state['hand_number']}-h{next_state['honba']}.json"
+        return {"filename": filename, "save": save}
+
+
+def load_save(data):
+    settings, next_state, preferred_room = _validate_save_data(data.get("save"))
+    with ROOMS_LOCK:
+        _expire_rooms(time.time())
+        reused_room = False
+        if preferred_room and preferred_room not in ROOMS:
+            code = preferred_room
+            reused_room = True
+        else:
+            while True:
+                code = "".join(secrets.choice(ROOM_CODE_ALPHABET) for _ in range(5))
+                if code not in ROOMS:
+                    break
+        token = secrets.token_urlsafe(24)
+        wind_label = WIND_NAMES[next_state["round_wind"]]
+        note = ""
+        if preferred_room and not reused_room:
+            note = f"（元のコード {preferred_room} は使用中のため、新しいコード {code} を発行しました）"
+        room = {
+            "created_at": time.time(),
+            "players": [token, None, None, None],
+            "settings": settings,
+            "points": next_state["points"],
+            "riichi_sticks": next_state["riichi_sticks"],
+            "honba": next_state["honba"],
+            "dealer": next_state["dealer"],
+            "round_wind": next_state["round_wind"],
+            "hand_number": next_state["hand_number"],
+            "match_over": False,
+            "last_result": None,
+            "phase": "waiting",
+            "message": (
+                f"セーブデータ（{wind_label}場{next_state['hand_number']}局 {next_state['honba']}本場・"
+                f"供託{next_state['riichi_sticks']}本）から復元しました。あと3人の参加を待っています。{note}"
+            ),
+        }
+        ROOMS[code] = room
+        return {
+            "room": code,
+            "token": token,
+            "seat": 0,
+            "reusedRoom": reused_room,
+            "requestedRoom": preferred_room,
+        }
+
+
+def create_handover(data):
+    code, room, seat = _authorized_room(data)
+    with ROOMS_LOCK:
+        if room.get("match_over"):
+            _error("対局は終了しています。", 409)
+        target_seat = data.get("targetSeat", seat)
+        if type(target_seat) is not int or not (0 <= target_seat <= 3):
+            _error("交代する席の指定が不正です。")
+        if target_seat != seat and seat != 0:
+            _error("他の席の交代リンクはホスト（起家席）のみ発行できます。", 403)
+        if room["players"][target_seat] is None:
+            _error("その席にはまだ参加者がいません。", 409)
+        handover_token = secrets.token_urlsafe(12)
+        room.setdefault("handovers", {})[target_seat] = handover_token
+        wind_label = WIND_NAMES[(target_seat - room["dealer"]) % 4]
+        return {
+            "room": code,
+            "seat": target_seat,
+            "wind": wind_label,
+            "handover": handover_token,
+        }
+
+
+def cancel_handover(data):
+    code, room, seat = _authorized_room(data)
+    with ROOMS_LOCK:
+        target_seat = data.get("targetSeat", seat)
+        if type(target_seat) is not int or not (0 <= target_seat <= 3):
+            _error("席の指定が不正です。")
+        if target_seat != seat and seat != 0:
+            _error("他の席の交代リンクはホスト（起家席）のみ取り消せます。", 403)
+        room.get("handovers", {}).pop(target_seat, None)
+        return {"room": code, "seat": target_seat, "cancelled": True}
+
+
+def takeover_seat(data):
+    code = str(data.get("room", "")).strip().upper()
+    handover_token = data.get("handover")
+    if not isinstance(handover_token, str) or not handover_token:
+        _error("交代コードが指定されていません。")
+    with ROOMS_LOCK:
+        _expire_rooms(time.time())
+        room = _find_room(code)
+        handovers = room.get("handovers", {})
+        matched_seat = None
+        for seat, saved_token in handovers.items():
+            if secrets.compare_digest(saved_token, handover_token):
+                matched_seat = seat
+                break
+        if matched_seat is None:
+            _error("交代リンクが無効か、すでに使用済みです。", 403)
+        new_token = secrets.token_urlsafe(24)
+        room["players"][matched_seat] = new_token
+        del handovers[matched_seat]
+        return {"room": code, "token": new_token, "seat": matched_seat}
+
+
 def next_hand(data):
     code, room, seat = _authorized_room(data)
     with ROOMS_LOCK:
@@ -333,27 +564,21 @@ def next_hand(data):
             _error("局が終わってから次局へ進めます。", 409)
         if room["match_over"]:
             _error("対局は終了しています。", 409)
-        result = room["last_result"]
-        repeat = result.get("repeat_dealer", False)
-        if repeat:
-            room["honba"] += 1
-        else:
-            room["honba"] = 0
-            room["dealer"] = (room["dealer"] + 1) % 4
-            room["hand_number"] += 1
-            if room["hand_number"] > 4:
-                room["hand_number"] = 1
-                room["round_wind"] += 1
-            if room["round_wind"] > 1:
-                room["match_over"] = True
-                room["message"] = "半荘が終了しました。"
-                room["last_result"]["matchOver"] = True
-                return _public_state(code, room, seat)
         if room["settings"]["tobi"] and any(points < 0 for points in room["points"]):
             room["match_over"] = True
             room["message"] = "飛び終了により対局が終了しました。"
             room["last_result"]["matchOver"] = True
             return _public_state(code, room, seat)
+        next_state = _compute_next_hand(room)
+        if next_state is None:
+            room["match_over"] = True
+            room["message"] = "半荘が終了しました。"
+            room["last_result"]["matchOver"] = True
+            return _public_state(code, room, seat)
+        room["round_wind"] = next_state["round_wind"]
+        room["hand_number"] = next_state["hand_number"]
+        room["dealer"] = next_state["dealer"]
+        room["honba"] = next_state["honba"]
         _start_hand(room)
         return _public_state(code, room, seat)
 
@@ -759,6 +984,7 @@ def _public_state(code, room, seat):
             if _is_tenpai(remaining):
                 riichi_discards.append(tile)
 
+    handovers = room.get("handovers", {})
     players = []
     for player_seat, token in enumerate(room["players"]):
         players.append({
@@ -768,6 +994,7 @@ def _public_state(code, room, seat):
             "points": room["points"][player_seat],
             "riichi": room.get("riichi", [False] * 4)[player_seat],
             "handCount": len(room.get("hands", [[], [], [], []])[player_seat]),
+            "handoverPending": player_seat in handovers,
             "melds": [
                 {
                     "type": meld["type"],
@@ -815,4 +1042,5 @@ def _public_state(code, room, seat):
         ),
         "result": room.get("last_result"),
         "matchOver": room["match_over"],
+        "canSave": _compute_next_hand(room) is not None,
     }
