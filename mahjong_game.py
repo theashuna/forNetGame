@@ -3,6 +3,7 @@ import random
 import secrets
 import threading
 import time
+from collections import deque
 
 from mahjong.constants import EAST, NORTH, SOUTH, WEST
 from mahjong.hand_calculating.hand import HandCalculator
@@ -18,6 +19,8 @@ ROOMS_LOCK = threading.Lock()
 ROOM_TTL_SECONDS = 21600
 SAVE_FORMAT = "fornetgame-mahjong-save"
 SAVE_VERSION = 1
+CHAT_MAX_MESSAGES = 50
+CHAT_MAX_TEXT_LENGTH = 200
 WINDS = (EAST, SOUTH, WEST, NORTH)
 WIND_NAMES = ("東", "南", "西", "北")
 TILE_NAMES = (
@@ -553,8 +556,64 @@ def takeover_seat(data):
             _error("交代リンクが無効か、すでに使用済みです。", 403)
         new_token = secrets.token_urlsafe(24)
         room["players"][matched_seat] = new_token
+        room.setdefault("away", [False] * 4)[matched_seat] = False
         del handovers[matched_seat]
+        _append_chat(room, matched_seat, f"{WIND_NAMES[(matched_seat - room['dealer']) % 4]}家が交代しました。", system=True)
         return {"room": code, "token": new_token, "seat": matched_seat}
+
+
+def _append_chat(room, seat, text, system=False):
+    chat = room.setdefault("chat", deque(maxlen=CHAT_MAX_MESSAGES))
+    message_id = room.get("chat_next_id", 1)
+    room["chat_next_id"] = message_id + 1
+    entry = {
+        "id": message_id,
+        "seat": seat,
+        "wind": WIND_NAMES[(seat - room["dealer"]) % 4],
+        "text": text,
+        "system": system,
+        "createdAt": time.time(),
+    }
+    chat.append(entry)
+    return entry
+
+
+def send_chat(data):
+    code, room, seat = _authorized_room(data)
+    raw_text = data.get("text")
+    if not isinstance(raw_text, str):
+        _error("メッセージを入力してください。")
+    cleaned = "".join(
+        " " if ch in "\r\n\t" else ch
+        for ch in raw_text
+        if ch in "\r\n\t" or ch.isprintable()
+    )
+    text = " ".join(cleaned.split()).strip()
+    if not text or len(text) > CHAT_MAX_TEXT_LENGTH:
+        _error(f"メッセージは1〜{CHAT_MAX_TEXT_LENGTH}文字で入力してください。")
+    with ROOMS_LOCK:
+        _append_chat(room, seat, text, system=False)
+        return _public_state(code, room, seat)
+
+
+def set_away(data):
+    code, room, seat = _authorized_room(data)
+    away = data.get("away")
+    if type(away) is not bool:
+        _error("中座状態の指定が正しくありません。")
+    with ROOMS_LOCK:
+        away_flags = room.setdefault("away", [False] * 4)
+        changed = away_flags[seat] != away
+        away_flags[seat] = away
+        if changed:
+            wind_label = WIND_NAMES[(seat - room["dealer"]) % 4]
+            _append_chat(
+                room,
+                seat,
+                f"{wind_label}家が中座しました。" if away else f"{wind_label}家が戻りました。",
+                system=True,
+            )
+        return _public_state(code, room, seat)
 
 
 def next_hand(data):
@@ -985,6 +1044,7 @@ def _public_state(code, room, seat):
                 riichi_discards.append(tile)
 
     handovers = room.get("handovers", {})
+    away_flags = room.get("away", [False] * 4)
     players = []
     for player_seat, token in enumerate(room["players"]):
         players.append({
@@ -994,6 +1054,7 @@ def _public_state(code, room, seat):
             "points": room["points"][player_seat],
             "riichi": room.get("riichi", [False] * 4)[player_seat],
             "handCount": len(room.get("hands", [[], [], [], []])[player_seat]),
+            "away": bool(away_flags[player_seat]),
             "handoverPending": player_seat in handovers,
             "melds": [
                 {
@@ -1043,4 +1104,5 @@ def _public_state(code, room, seat):
         "result": room.get("last_result"),
         "matchOver": room["match_over"],
         "canSave": _compute_next_hand(room) is not None,
+        "chat": list(room.get("chat", ())),
     }

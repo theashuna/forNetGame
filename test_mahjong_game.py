@@ -316,6 +316,52 @@ class MahjongGameTests(unittest.TestCase):
             })
         self.assertEqual(error.exception.status, 403)
 
+    def test_room_chat_and_away_status_are_isolated_to_room(self):
+        self.start_game()
+        other_host = mahjong_game.create_game({
+            "aka_dora": True,
+            "kuitan": True,
+            "kuikae": False,
+            "tobi": True,
+        })
+
+        # チャット送信とバリデーション
+        with self.assertRaises(mahjong_game.MahjongGameError):
+            mahjong_game.send_chat({**self.host, "text": "   "})
+        mahjong_game.send_chat({**self.players[1], "text": "ちょっと中座します"})
+        chat = mahjong_game.get_state(self.host)["chat"]
+        self.assertEqual(len(chat), 1)
+        self.assertEqual(chat[0]["text"], "ちょっと中座します")
+        self.assertEqual(chat[0]["seat"], 1)
+        self.assertFalse(chat[0]["system"])
+        # 別の卓には漏れない
+        self.assertEqual(mahjong_game.get_state(other_host)["chat"], [])
+
+        # 中座状態の切り替えでプレイヤー状態とシステムログが更新される
+        state = mahjong_game.set_away({**self.players[1], "away": True})
+        self.assertTrue(state["players"][1]["away"])
+        self.assertTrue(state["chat"][-1]["system"])
+        self.assertIn("中座", state["chat"][-1]["text"])
+
+        # 同じ状態への再送信では重複ログを増やさない
+        count_before = len(state["chat"])
+        state = mahjong_game.set_away({**self.players[1], "away": True})
+        self.assertEqual(len(state["chat"]), count_before)
+
+        # 交代完了時は中座状態が自動解除される
+        handover = mahjong_game.create_handover(self.players[1])
+        replacement = mahjong_game.takeover_seat({
+            "room": self.host["room"],
+            "handover": handover["handover"],
+        })
+        self.assertFalse(mahjong_game.get_state(replacement)["players"][1]["away"])
+
+        # 解除（戻る）
+        mahjong_game.set_away({**self.host, "away": True})
+        state = mahjong_game.set_away({**self.host, "away": False})
+        self.assertFalse(state["players"][0]["away"])
+        self.assertIn("戻りました", state["chat"][-1]["text"])
+
     def test_save_rejected_when_match_ends_after_south_four(self):
         self.start_game()
         room = mahjong_game.ROOMS[self.host["room"]]

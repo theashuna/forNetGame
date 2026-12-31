@@ -56,6 +56,27 @@
     .handover-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .handover-controls select { padding: 7px 9px; border: 1px solid #526456; border-radius: 8px; background: #101713; color: #e5eee5; font: inherit; }
     .handover-url { width: 100%; padding: 8px 10px; border: 1px solid #526456; border-radius: 8px; background: #101713; color: #fff0bd; font-size: 12px; }
+    .quick-status-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .away-toggle { min-height: 36px; padding: 6px 12px; border: 1px solid #526456; border-radius: 8px; background: #203026; color: #e5eee5; font-size: 12px; font-weight: 700; }
+    .away-toggle.active { border-color: #d49c42; background: #5a3c12; color: #fff0c4; }
+    .chat-latest { flex: 1; min-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b9c9bc; font-size: 12px; }
+    .chat-panel { margin-top: 8px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; color: #cfdbcf; font-size: 12px; }
+    .chat-panel summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; color: #e7c976; font-weight: 700; }
+    .chat-badge { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #c9342b; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
+    .chat-badge[hidden] { display: none; }
+    .chat-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+    .chat-log { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid #2b3a30; border-radius: 8px; background: #0d1410; }
+    .chat-empty { color: #839486; font-size: 11px; text-align: center; padding: 8px 0; }
+    .chat-msg { line-height: 1.4; word-break: break-word; font-size: 12px; }
+    .chat-msg .chat-meta { margin-right: 6px; color: #9ab39e; font-size: 10px; font-weight: 700; }
+    .chat-msg.mine .chat-meta { color: #e7c976; }
+    .chat-msg.system { color: #d8c28c; font-size: 11px; }
+    .chat-quick { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chat-quick button { padding: 5px 8px; border: 1px solid #445b4b; border-radius: 999px; background: #1d2b22; color: #dbe7dd; font-size: 11px; }
+    .chat-quick button:hover:not(:disabled) { background: #293d30; }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #526456; border-radius: 8px; background: #101713; color: #f2f2e8; font-size: 13px; }
+    .chat-form button { padding: 7px 14px; min-height: 36px; }
     .room-input { flex: 1; min-width: 0; padding: 8px 11px; border: 1px solid #526456; border-radius: 9px; background: #101713; color: white; font-size: 18px; letter-spacing: .15em; text-transform: uppercase; }
     .divider { margin: 14px 0; text-align: center; color: #9bab9d; font-size: 12px; }
     .error { min-height: 19px; margin: 10px 0 0 !important; color: #ff9a9a !important; font-size: 13px; }
@@ -66,6 +87,7 @@
     .room-badge strong { color: #fff0bd; letter-spacing: .12em; }
     .share-button { padding: 8px 10px; border: 1px solid #526456; border-radius: 8px; background: #24352a; color: #e5eee5; font-size: 12px; }
     .view-setting { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #526456; border-radius: 8px; color: #cfdbcf; font-size: 11px; }
+    .view-setting input[type="checkbox"] { margin: 0; accent-color: #e7c976; }
     .view-setting select { max-width: 150px; padding: 4px 6px; border: 1px solid #526456; border-radius: 6px; background: #101713; color: #e5eee5; font: inherit; }
     .status { margin: 10px 0; padding: 12px 14px; border: 1px solid #3e6047; border-radius: 9px; background: #1c3023; color: #e8f4e8; }
     .status.waiting { border-color: #665a3d; background: #302a1b; }
@@ -76,9 +98,11 @@
     .players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .player { min-width: 0; padding: 10px; border: 1px solid #35473b; border-radius: 9px; background: #121b16; }
     .player.current { border-color: #b5964e; box-shadow: inset 0 0 0 1px #b5964e; }
+    .player.away { border-style: dashed; border-color: #c28e42; }
     .player-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
     .player-points { color: #e7d59e; font-variant-numeric: tabular-nums; }
-    .player-status { min-height: 16px; margin-top: 3px; color: #aab8ac; font-size: 10px; }
+    .player-status { min-height: 16px; margin-top: 3px; color: #aab8ac; font-size: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .away-badge { padding: 1px 5px; border-radius: 999px; background: #5a3c12; border: 1px solid #c9923d; color: #ffe3a8; font-size: 10px; font-weight: 700; line-height: 1.2; }
     .river, .melds { display: flex; flex-wrap: wrap; gap: 5px 3px; min-height: 28px; margin-top: 6px; padding-bottom: 3px; }
     .melds { min-height: 28px; align-items: center; color: #b8c5b9; font-size: 11px; }
     .melds > span { display: inline-flex; align-items: center; gap: 2px; margin-right: 5px; }
@@ -341,6 +365,7 @@
           <label class="layout-choice"><input type="radio" name="river-layout" value="compact" checked><span><strong>コンパクト</strong><small>現在の並べ方・狭い画面向け</small></span></label>
           <label class="layout-choice"><input type="radio" name="river-layout" value="table"><span><strong>卓を囲む配置</strong><small>自分を手前に、他家を左右と向かい側に配置</small></span></label>
         </fieldset>
+        <label class="setting" style="grid-column: 1 / -1;"><input type="checkbox" id="lobby-sound-toggle" checked><span><strong>打牌音あり（この端末）</strong><small>自分や他家が牌を捨てる音・リーチ打牌音を再生します</small></span></label>
       </div>
       <button class="primary" id="create-button" type="button">ルームを作る（東家）</button>
       <div class="divider">または</div>
@@ -368,6 +393,7 @@
             <option value="table">卓を囲む配置</option>
           </select>
         </label>
+        <label class="view-setting"><input type="checkbox" id="game-sound-toggle" checked> 打牌音</label>
         <button class="share-button" id="share-button" type="button">招待リンクをコピー</button>
       </div>
       <div class="status waiting" id="status" role="status" aria-live="polite"></div>
@@ -399,6 +425,28 @@
         <div class="reaction-options" id="reaction-options"></div>
       </section>
       <p class="rule-summary" id="rule-summary"></p>
+      <div class="quick-status-bar">
+        <button class="away-toggle" id="away-toggle-button" type="button">中座する</button>
+        <span class="chat-latest" id="chat-latest"></span>
+      </div>
+      <details class="chat-panel" id="chat-panel">
+        <summary><span>卓チャット・中座連絡</span><span class="chat-badge" id="chat-badge" hidden>0</span></summary>
+        <div class="chat-body">
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="chat-quick" id="chat-quick">
+            <button type="button" data-msg="ちょっと中座します">ちょっと中座します</button>
+            <button type="button" data-msg="すぐ戻ります">すぐ戻ります</button>
+            <button type="button" data-msg="次局で交代します">次局で交代します</button>
+            <button type="button" data-msg="セーブして中断しませんか？">セーブして中断しませんか？</button>
+            <button type="button" data-msg="ありがとう">ありがとう</button>
+            <button type="button" data-msg="おつかれさま！">おつかれさま！</button>
+          </div>
+          <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" maxlength="200" autocomplete="off" placeholder="この卓だけにメッセージを送る..." aria-label="卓チャットメッセージ">
+            <button class="secondary" id="chat-send-button" type="submit">送信</button>
+          </form>
+        </div>
+      </details>
       <details class="handover-panel" id="handover-panel">
         <summary>席の交代（中座対応）</summary>
         <div class="handover-body">
@@ -428,6 +476,8 @@
     const loadPreview = document.getElementById("load-preview");
     const loadButton = document.getElementById("load-button");
     const gameRiverLayout = document.getElementById("game-river-layout");
+    const lobbySoundToggle = document.getElementById("lobby-sound-toggle");
+    const gameSoundToggle = document.getElementById("game-sound-toggle");
     const tablePanel = document.querySelector(".table-panel");
     const tableBoard = document.getElementById("table-board");
     const handElement = document.getElementById("hand");
@@ -443,6 +493,15 @@
     const handoverCreateButton = document.getElementById("handover-create-button");
     const handoverCancelButton = document.getElementById("handover-cancel-button");
     const handoverUrlInput = document.getElementById("handover-url");
+    const awayToggleButton = document.getElementById("away-toggle-button");
+    const chatLatest = document.getElementById("chat-latest");
+    const chatPanel = document.getElementById("chat-panel");
+    const chatBadge = document.getElementById("chat-badge");
+    const chatLog = document.getElementById("chat-log");
+    const chatQuick = document.getElementById("chat-quick");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const chatSendButton = document.getElementById("chat-send-button");
     const resultElement = document.getElementById("result");
     let session = null;
     let state = null;
@@ -451,6 +510,144 @@
     let saveFeedbackTimer = null;
     let pendingSaveData = null;
     let lastHandoverTarget = null;
+    let lastRenderedChatId = -1;
+    let lastSeenChatId = 0;
+    let chatInitialized = false;
+    let unreadChatCount = 0;
+    let lastRiverSnapshot = null;
+    let audioContext = null;
+    let noiseBuffer = null;
+    const discardSoundPreferenceKey = "mahjong.discardSound";
+    let discardSoundEnabled = localStorage.getItem(discardSoundPreferenceKey) !== "off";
+    lobbySoundToggle.checked = discardSoundEnabled;
+    gameSoundToggle.checked = discardSoundEnabled;
+
+    function ensureAudioContext() {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return null;
+      if (!audioContext) {
+        audioContext = new AudioCtor();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(() => {});
+      }
+      return audioContext;
+    }
+
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+      const length = Math.floor(ctx.sampleRate * 0.08);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buffer;
+      return buffer;
+    }
+
+    function playTileClick(ctx, startTime, freq, volume, duration) {
+      const source = ctx.createBufferSource();
+      source.buffer = getNoiseBuffer(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(freq, startTime);
+      filter.Q.setValueAtTime(2.4, startTime);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.start(startTime);
+      source.stop(startTime + duration + 0.005);
+    }
+
+    function playDiscardSound(riichi = false, delaySeconds = 0) {
+      if (!discardSoundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx || ctx.state !== "running") return;
+      const t = ctx.currentTime + delaySeconds;
+      const pitch = 0.96 + Math.random() * 0.08;
+      const vol = (riichi ? 1.0 : 0.8) * (0.94 + Math.random() * 0.12);
+
+      // 硬質プラスチックのクリック音（パチッ）
+      playTileClick(ctx, t, (riichi ? 2900 : 2550) * pitch, 0.55 * vol, riichi ? 0.028 : 0.022);
+
+      // 牌本体の短い共鳴トーン
+      const bodyOsc = ctx.createOscillator();
+      bodyOsc.type = "triangle";
+      bodyOsc.frequency.setValueAtTime(1480 * pitch, t);
+      bodyOsc.frequency.exponentialRampToValueAtTime(960 * pitch, t + 0.032);
+      const bodyGain = ctx.createGain();
+      bodyGain.gain.setValueAtTime(0.0001, t);
+      bodyGain.gain.exponentialRampToValueAtTime(0.18 * vol, t + 0.0015);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
+      bodyOsc.connect(bodyGain).connect(ctx.destination);
+      bodyOsc.start(t);
+      bodyOsc.stop(t + 0.04);
+
+      // 卓マットに当たる低い衝撃（コトン）
+      const thudOsc = ctx.createOscillator();
+      thudOsc.type = "sine";
+      thudOsc.frequency.setValueAtTime(195 * pitch, t);
+      thudOsc.frequency.exponentialRampToValueAtTime(78 * pitch, t + 0.055);
+      const thudGain = ctx.createGain();
+      thudGain.gain.setValueAtTime(0.0001, t);
+      thudGain.gain.exponentialRampToValueAtTime(0.32 * vol, t + 0.003);
+      thudGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+      thudOsc.connect(thudGain).connect(ctx.destination);
+      thudOsc.start(t);
+      thudOsc.stop(t + 0.07);
+
+      // リーチ時は横倒しの小さな2段目クリックを添える
+      if (riichi) {
+        playTileClick(ctx, t + 0.048, 3150 * pitch, 0.3 * vol, 0.018);
+      }
+    }
+
+    function updateDiscardSoundPreference(enabled) {
+      discardSoundEnabled = Boolean(enabled);
+      localStorage.setItem(discardSoundPreferenceKey, discardSoundEnabled ? "on" : "off");
+      lobbySoundToggle.checked = discardSoundEnabled;
+      gameSoundToggle.checked = discardSoundEnabled;
+      if (discardSoundEnabled) {
+        ensureAudioContext();
+        // ON切替時に試聴用に1回鳴らす（ブラウザ起動直後はresume完了を少し待つ）
+        window.setTimeout(() => playDiscardSound(false), 30);
+      }
+    }
+
+    lobbySoundToggle.addEventListener("change", () => updateDiscardSoundPreference(lobbySoundToggle.checked));
+    gameSoundToggle.addEventListener("change", () => updateDiscardSoundPreference(gameSoundToggle.checked));
+    document.addEventListener("pointerdown", () => {
+      if (discardSoundEnabled) ensureAudioContext();
+    }, { passive: true });
+    document.addEventListener("keydown", () => {
+      if (discardSoundEnabled) ensureAudioContext();
+    }, { passive: true });
+
+    function detectAndPlayDiscardSounds(nextState) {
+      const roundKey = `${nextState.roundWind}-${nextState.handNumber}-${nextState.honba}`;
+      const counts = nextState.players.map(player => player.river.length);
+      if (!lastRiverSnapshot || lastRiverSnapshot.roundKey !== roundKey) {
+        lastRiverSnapshot = { roundKey, counts };
+        return;
+      }
+      const events = [];
+      for (let i = 0; i < nextState.players.length; i++) {
+        const prev = lastRiverSnapshot.counts[i] || 0;
+        const river = nextState.players[i].river;
+        if (river.length > prev) {
+          const newestDiscard = river[river.length - 1];
+          events.push(Boolean(newestDiscard && newestDiscard.riichi));
+        }
+      }
+      lastRiverSnapshot = { roundKey, counts };
+      // まとめて届いた場合も最大2音までに抑える
+      events.slice(0, 2).forEach((isRiichi, index) => {
+        playDiscardSound(isRiichi, index * 0.14);
+      });
+    }
     const riverLayoutPreferenceKey = "mahjong.riverLayout";
     const riverLayoutInputs = Array.from(document.querySelectorAll('input[name="river-layout"]'));
     let riverLayoutPreference = localStorage.getItem(riverLayoutPreferenceKey) === "table" ? "table" : "compact";
@@ -904,7 +1101,7 @@
       for (const player of state.players) {
         const position = positions[(player.seat - session.seat + 4) % 4];
         const card = document.createElement("section");
-        card.className = "player" + (tableMode ? ` seat-${position}` : "") + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "");
+        card.className = "player" + (tableMode ? ` seat-${position}` : "") + (state.turnSeat === player.seat && state.phase === "turn" ? " current" : "") + (player.away ? " away" : "");
         const head = document.createElement("div");
         head.className = "player-head";
         const title = document.createElement("strong");
@@ -915,8 +1112,16 @@
         head.append(title, points);
         const status = document.createElement("div");
         status.className = "player-status";
+        const statusText = document.createElement("span");
         const baseStatus = !player.joined ? "参加待ち" : `${player.riichi ? "リーチ中" : "手牌 " + player.handCount + "枚"}`;
-        status.textContent = player.handoverPending ? `${baseStatus}・交代待ち` : baseStatus;
+        statusText.textContent = player.handoverPending ? `${baseStatus}・交代待ち` : baseStatus;
+        status.append(statusText);
+        if (player.away) {
+          const badge = document.createElement("span");
+          badge.className = "away-badge";
+          badge.textContent = "中座中";
+          status.append(badge);
+        }
         const melds = document.createElement("div");
         melds.className = "melds";
         for (const meld of player.melds) {
@@ -1042,8 +1247,80 @@
       nextButton.hidden = state.phase !== "ended" || state.matchOver;
       saveButton.hidden = !state.canSave;
       renderHandoverControls();
+      renderChat();
+      detectAndPlayDiscardSounds(nextState);
       gameError.textContent = "";
       renderResult();
+    }
+
+    function formatChatTime(timestamp) {
+      const date = new Date((timestamp || 0) * 1000);
+      return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function renderChat() {
+      const me = state.players[session.seat];
+      const isAway = Boolean(me && me.away);
+      awayToggleButton.classList.toggle("active", isAway);
+      awayToggleButton.textContent = isAway ? "戻りました（中座解除）" : "中座する";
+
+      const messages = Array.isArray(state.chat) ? state.chat : [];
+      const newest = messages.length ? messages[messages.length - 1] : null;
+      const newestId = newest ? newest.id : 0;
+
+      if (!chatInitialized) {
+        chatInitialized = true;
+        lastSeenChatId = newestId;
+        unreadChatCount = 0;
+      } else if (chatPanel.open) {
+        lastSeenChatId = newestId;
+        unreadChatCount = 0;
+      } else if (newestId > lastSeenChatId) {
+        const added = messages.filter(m => m.id > lastSeenChatId && (m.system || m.seat !== session.seat));
+        unreadChatCount += added.length;
+        lastSeenChatId = newestId;
+      }
+
+      if (unreadChatCount > 0) {
+        chatBadge.hidden = false;
+        chatBadge.textContent = unreadChatCount > 99 ? "99+" : String(unreadChatCount);
+      } else {
+        chatBadge.hidden = true;
+        chatBadge.textContent = "0";
+      }
+
+      if (newest) {
+        chatLatest.textContent = newest.system
+          ? `最新: ${newest.text}`
+          : `最新 [${newest.wind}家${newest.seat === session.seat ? "・自分" : ""}] ${newest.text}`;
+      } else {
+        chatLatest.textContent = "";
+      }
+
+      if (newestId === lastRenderedChatId) return;
+      lastRenderedChatId = newestId;
+      chatLog.replaceChildren();
+      if (!messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty";
+        empty.textContent = "まだメッセージはありません。中座や交代の連絡に使えます。";
+        chatLog.append(empty);
+        return;
+      }
+      for (const msg of messages) {
+        const row = document.createElement("div");
+        const isMine = !msg.system && msg.seat === session.seat;
+        row.className = "chat-msg" + (msg.system ? " system" : isMine ? " mine" : "");
+        const meta = document.createElement("span");
+        meta.className = "chat-meta";
+        const timeText = formatChatTime(msg.createdAt);
+        meta.textContent = msg.system ? `[${timeText}]` : `${msg.wind}家${isMine ? "（あなた）" : ""} ${timeText}`;
+        const body = document.createElement("span");
+        body.textContent = msg.text;
+        row.append(meta, body);
+        chatLog.append(row);
+      }
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
 
     function renderHandoverControls() {
@@ -1078,6 +1355,11 @@
 
     function enterGame(data) {
       session = data;
+      lastRenderedChatId = -1;
+      lastSeenChatId = 0;
+      chatInitialized = false;
+      unreadChatCount = 0;
+      lastRiverSnapshot = null;
       sessionStorage.setItem("mahjong:" + data.room, JSON.stringify({
         room: data.room,
         token: data.token,
@@ -1112,6 +1394,7 @@
 
     async function submitDiscard(tile) {
       gameError.textContent = "";
+      if (discardSoundEnabled) ensureAudioContext();
       try {
         renderState(await api("/api/mahjong/discard", {
           ...session,
@@ -1263,6 +1546,67 @@
         button.textContent = "対局コード: " + session.room;
       }
       window.setTimeout(() => { button.textContent = "招待リンクをコピー"; }, 2500);
+    });
+
+    async function sendChatMessage(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed || !session) return false;
+      gameError.textContent = "";
+      try {
+        renderState(await api("/api/mahjong/chat", { ...session, text: trimmed }));
+        return true;
+      } catch (error) {
+        gameError.textContent = error.message;
+        return false;
+      }
+    }
+
+    awayToggleButton.addEventListener("click", async () => {
+      if (!session || !state) return;
+      awayToggleButton.disabled = true;
+      gameError.textContent = "";
+      const nextAway = !(state.players[session.seat] && state.players[session.seat].away);
+      try {
+        renderState(await api("/api/mahjong/away", { ...session, away: nextAway }));
+      } catch (error) {
+        gameError.textContent = error.message;
+      } finally {
+        awayToggleButton.disabled = false;
+      }
+    });
+
+    chatPanel.addEventListener("toggle", () => {
+      if (!chatPanel.open) return;
+      unreadChatCount = 0;
+      if (state && Array.isArray(state.chat) && state.chat.length) {
+        lastSeenChatId = state.chat[state.chat.length - 1].id;
+      }
+      chatBadge.hidden = true;
+      chatBadge.textContent = "0";
+      chatLog.scrollTop = chatLog.scrollHeight;
+    });
+
+    chatQuick.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-msg]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await sendChatMessage(button.dataset.msg);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    chatForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!chatInput.value.trim()) return;
+      chatSendButton.disabled = true;
+      try {
+        const ok = await sendChatMessage(chatInput.value);
+        if (ok) chatInput.value = "";
+      } finally {
+        chatSendButton.disabled = false;
+      }
     });
 
     handoverSeatSelect.addEventListener("change", () => {

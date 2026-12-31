@@ -267,6 +267,8 @@ class GameHandler(BaseHTTPRequestHandler):
                     "/api/mahjong/handover": (mahjong_game.create_handover, 200),
                     "/api/mahjong/cancel_handover": (mahjong_game.cancel_handover, 200),
                     "/api/mahjong/takeover": (mahjong_game.takeover_seat, 200),
+                    "/api/mahjong/chat": (mahjong_game.send_chat, 200),
+                    "/api/mahjong/away": (mahjong_game.set_away, 200),
                 }
                 action = actions.get(path)
                 if action is None:
