@@ -66,28 +66,108 @@
     .player-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
     .player-points { color: #e7d59e; font-variant-numeric: tabular-nums; }
     .player-status { min-height: 16px; margin-top: 3px; color: #aab8ac; font-size: 10px; }
-    .river, .melds { display: flex; flex-wrap: wrap; gap: 3px; min-height: 28px; margin-top: 6px; }
-    .melds { min-height: 22px; color: #b8c5b9; font-size: 11px; }
-    .tile { position: relative; display: inline-grid; place-items: center; width: 35px; min-width: 35px; height: 46px; padding: 2px; overflow: hidden; border: 1px solid #d4d0b8; border-radius: 5px; background: linear-gradient(160deg, #fffef0, #e1dfca); color: #203126; box-shadow: 0 2px 2px #0005; }
-    .tile-face { display: grid; width: 100%; height: 100%; place-items: center; }
-    .tile-man-face { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
-    .tile-man-rank { color: #b6322b; font-family: Georgia, "Yu Mincho", serif; font-size: 23px; font-weight: 900; }
-    .tile-man-suit { margin-top: 2px; color: #292b2a; font-family: "Yu Mincho", serif; font-size: 10px; font-weight: 700; }
-    .tile-honor { font-family: "Yu Mincho", "Yu Gothic", serif; font-size: 27px; font-weight: 900; line-height: 1; }
-    .tile-honor.wind { color: #243f76; }
-    .tile-honor.haku { color: #6b7470; }
-    .tile-honor.hatsu { color: #27814f; }
-    .tile-honor.chun { color: #c33232; }
+    .river, .melds { display: flex; flex-wrap: wrap; gap: 5px 3px; min-height: 28px; margin-top: 6px; padding-bottom: 3px; }
+    .melds { min-height: 28px; align-items: center; color: #b8c5b9; font-size: 11px; }
+    .melds > span { display: inline-flex; align-items: center; gap: 2px; margin-right: 5px; }
+    #dora-indicators { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .tile {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      min-width: 36px;
+      height: 48px;
+      padding: 2px;
+      overflow: hidden;
+      border: 1px solid #dfd7c2;
+      border-top-color: #fffef9;
+      border-left-color: #f3eee0;
+      border-radius: 5px;
+      background: linear-gradient(155deg, #fffffa 0%, #f6f1e1 56%, #e7dec6 100%);
+      color: #181c19;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 1px 0 0 rgba(255, 255, 255, 0.6),
+        inset -1px -2px 2px rgba(130, 108, 68, 0.16),
+        0 1px 0 #e5decb,
+        0 2px 0 #cbc1a7,
+        0 3px 0 #b88b3d,
+        0 4px 0 #8d6522,
+        0 6px 8px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .tile::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 3.5px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 42%, rgba(120, 96, 52, 0.05) 100%);
+      pointer-events: none;
+    }
+    .tile-face { position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; }
     .tile-graphic { display: block; width: 100%; height: 100%; }
-    .tile.red .tile-man-rank { color: #d21f25; }
-    .tile-corner { position: absolute; top: 1px; right: 1px; padding: 1px 2px; border-radius: 2px; background: #c62828; color: white; font-size: 6px; font-weight: 800; line-height: 1; }
-    .tile.riichi-discard { outline: 2px solid #d45656; outline-offset: -2px; }
-    .tile.tsumogiri { opacity: .75; }
-    .river .tile { width: 23px; min-width: 23px; height: 31px; padding: 1px; border-radius: 3px; }
-    .melds .tile { width: 22px; min-width: 22px; height: 30px; padding: 1px; }
-    .river .tile-man-rank, .melds .tile-man-rank { font-size: 15px; }
-    .river .tile-man-suit, .melds .tile-man-suit { margin-top: 1px; font-size: 7px; }
-    .river .tile-honor, .melds .tile-honor { font-size: 18px; }
+    .tile.red {
+      border-color: #dec2b8;
+      border-top-color: #fffaf7;
+      background: linear-gradient(155deg, #fffdf9 0%, #f7ece4 58%, #ebd5cb 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 0 0 1px rgba(212, 42, 42, 0.18),
+        inset -1px -2px 2px rgba(155, 62, 52, 0.18),
+        0 1px 0 #e7d8d0,
+        0 2px 0 #cbb8ae,
+        0 3px 0 #b88b3d,
+        0 4px 0 #8d6522,
+        0 6px 8px rgba(0, 0, 0, 0.42);
+    }
+    .tile.riichi-discard {
+      outline: 2px solid #df4c44;
+      outline-offset: -1px;
+    }
+    .tile.tsumogiri {
+      filter: brightness(0.84) saturate(0.92);
+      opacity: 0.94;
+    }
+    .river .tile {
+      width: 24px;
+      min-width: 24px;
+      height: 32px;
+      padding: 1px;
+      border-radius: 3.5px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset -1px -1px 1px rgba(120, 98, 60, 0.16),
+        0 1px 0 #cfc5ac,
+        0 2px 0 #b28638,
+        0 3px 0 #87601f,
+        0 4px 5px rgba(0, 0, 0, 0.42);
+    }
+    .river .tile::before { inset: 1px; border-radius: 2.5px; }
+    .river .tile.red {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 0 0 1px rgba(212, 42, 42, 0.2),
+        0 1px 0 #cbb8ae,
+        0 2px 0 #b28638,
+        0 3px 0 #87601f,
+        0 4px 5px rgba(0, 0, 0, 0.42);
+    }
+    .melds .tile {
+      width: 24px;
+      min-width: 24px;
+      height: 32px;
+      padding: 1px;
+      border-radius: 3.5px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset -1px -1px 1px rgba(120, 98, 60, 0.16),
+        0 1px 0 #cfc5ac,
+        0 2px 0 #b28638,
+        0 3px 0 #87601f,
+        0 4px 5px rgba(0, 0, 0, 0.42);
+    }
+    .melds .tile::before { inset: 1px; border-radius: 2.5px; }
     .table-board { display: flex; flex-direction: column; }
     .table-center { margin-top: 4px; }
     .table-board.table-layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(270px, 1.4fr) minmax(170px, 1fr); grid-template-rows: minmax(145px, auto) minmax(240px, auto) minmax(145px, auto); grid-template-areas: ". top ." "left center right" ". bottom ."; gap: 8px; padding: 12px; border: 1px solid #477654; border-radius: 14px; background: radial-gradient(ellipse at center, #176139, #123b25); }
@@ -100,12 +180,19 @@
     .table-board.table-layout .table-center { grid-area: center; display: grid; place-items: center; min-width: 0; border: 1px solid #60946f; border-radius: 50%; background: radial-gradient(ellipse, #1d7145, #155432); }
     .table-board.table-layout .dora-row { flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin: 0; }
     .table-board.table-layout .wall-count { margin-left: 0; }
-    .river.table-river { display: grid; grid-template-columns: repeat(6, 40px); grid-auto-rows: 40px; align-self: center; width: max-content; min-height: 120px; justify-content: center; align-content: start; gap: 0; margin: 6px 0; transform-origin: center; }
-    .river.table-river .tile { width: 32px; min-width: 32px; height: 39px; padding: 1px; }
-    .river.table-river .tile-man-rank { font-size: 18px; }
-    .river.table-river .tile-man-suit { font-size: 7px; }
-    .river.table-river .tile-honor { font-size: 21px; }
-    .river.table-river .tile.riichi-discard { transform: rotate(90deg); }
+    .river.table-river { display: grid; grid-template-columns: repeat(6, 41px); grid-auto-rows: 42px; align-self: center; width: max-content; min-height: 126px; justify-content: center; align-content: start; justify-items: center; align-items: center; gap: 0; margin: 6px 0; transform-origin: center; }
+    .river.table-river .tile { width: 29px; min-width: 29px; height: 39px; padding: 1.5px; border-radius: 4px; }
+    .river.table-river .tile.riichi-discard {
+      transform: rotate(90deg);
+      outline: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 0 0 1.5px rgba(215, 58, 52, 0.45),
+        1px 0 0 #cfc5ac,
+        2px 0 0 #b28638,
+        3px 0 0 #87601f,
+        4px 0 6px rgba(0, 0, 0, 0.45);
+    }
     .river.table-river.seat-top { transform: rotate(180deg); }
     .river.table-river.seat-right { transform: rotate(-90deg); }
     .river.table-river.seat-left { transform: rotate(90deg); }
@@ -113,14 +200,64 @@
     .dora-title { color: #b8c5b9; font-size: 12px; }
     .wall-count { margin-left: auto; color: #b8c5b9; font-size: 12px; }
     .hand-title { margin: 15px 0 7px; color: #f0dda0; font-size: 13px; }
-    .hand { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 54px; }
-    .hand .tile-button { padding: 0; border: 0; border-radius: 5px; background: transparent; }
-    .hand .tile-button:hover:not(:disabled) { transform: translateY(-5px); }
-    .hand .tile { width: clamp(30px, 6vw, 42px); min-width: clamp(30px, 6vw, 42px); height: clamp(44px, 10vw, 58px); }
-    .hand .tile-man-rank { font-size: clamp(19px, 4vw, 25px); }
-    .hand .tile-man-suit { font-size: clamp(8px, 2vw, 10px); }
-    .hand .tile-honor { font-size: clamp(23px, 5vw, 29px); }
-    .hand .tile-button:disabled { opacity: .55; }
+    .hand { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 10px 4px; min-height: 68px; padding: 10px 4px 10px; }
+    .hand .tile-button { padding: 0; border: 0; border-radius: 6px; background: transparent; transition: transform 0.12s ease; }
+    .hand .tile-button:hover:not(:disabled) { transform: translateY(-7px); }
+    .hand .tile-button:hover:not(:disabled) .tile {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 1px 0 0 rgba(255, 255, 255, 0.65),
+        inset -1px -2px 2px rgba(130, 108, 68, 0.15),
+        0 1px 0 #e5decb,
+        0 2px 0 #cbc1a7,
+        0 4px 0 #b88b3d,
+        0 5px 0 #8d6522,
+        0 11px 14px rgba(0, 0, 0, 0.52);
+    }
+    .hand .tile-button:hover:not(:disabled) .tile.red {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 0 0 1px rgba(212, 42, 42, 0.24),
+        inset -1px -2px 2px rgba(155, 62, 52, 0.16),
+        0 1px 0 #e9dad2,
+        0 2px 0 #ccb8ae,
+        0 4px 0 #b88b3d,
+        0 5px 0 #8d6522,
+        0 11px 14px rgba(0, 0, 0, 0.52);
+    }
+    .hand .tile-button:focus-visible { outline: 2px solid #f0d072; outline-offset: 2px; }
+    .hand .tile {
+      width: clamp(32px, 6.2vw, 45px);
+      min-width: clamp(32px, 6.2vw, 45px);
+      height: clamp(43px, 8.3vw, 60px);
+      padding: 2px;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 1px 0 0 rgba(255, 255, 255, 0.6),
+        inset -1px -2px 2px rgba(130, 108, 68, 0.16),
+        0 1px 0 #e7e0ce,
+        0 2.5px 0 #ccc1a5,
+        0 4.5px 0 #ba8d3e,
+        0 6px 0 #8a621f,
+        0 8px 11px rgba(0, 0, 0, 0.48);
+    }
+    .hand .tile.red {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 0 0 1px rgba(212, 42, 42, 0.22),
+        inset -1px -2px 2px rgba(155, 62, 52, 0.18),
+        0 1px 0 #e9dad2,
+        0 2.5px 0 #ccb8ae,
+        0 4.5px 0 #ba8d3e,
+        0 6px 0 #8a621f,
+        0 8px 11px rgba(0, 0, 0, 0.48);
+    }
+    .hand .tile.riichi-discard {
+      outline: 2px solid #e05248;
+      outline-offset: 0;
+    }
+    .hand .tile-button:disabled { opacity: .6; }
     .actions { justify-content: flex-start; margin-top: 12px; }
     .actions label { display: inline-flex; align-items: center; gap: 6px; color: #f1d580; font-size: 13px; }
     .actions input { accent-color: #e7c976; }
@@ -134,11 +271,27 @@
       .table-board.table-layout .player { padding: 6px; }
       .table-board.table-layout .player-head { flex-direction: column; align-items: center; gap: 1px; text-align: center; font-size: 11px; }
       .table-board.table-layout .player-points { font-size: 10px; }
-      .river.table-river { grid-template-columns: repeat(6, 21px); grid-auto-rows: 24px; min-height: 72px; margin: 4px 0; }
-      .river.table-river .tile { width: 19px; min-width: 19px; height: 23px; padding: 1px; }
-      .river.table-river .tile-man-rank { font-size: 12px; }
-      .river.table-river .tile-man-suit { font-size: 5px; }
-      .river.table-river .tile-honor { font-size: 15px; }
+      .river.table-river { grid-template-columns: repeat(6, 23px); grid-auto-rows: 25px; min-height: 75px; margin: 4px 0; }
+      .river.table-river .tile {
+        width: 17px;
+        min-width: 17px;
+        height: 22px;
+        padding: 1px;
+        border-radius: 3px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 1px 0 #c9bfa6,
+          0 2px 0 #9f752c,
+          0 3px 3px rgba(0, 0, 0, 0.4);
+      }
+      .river.table-river .tile.riichi-discard {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          inset 0 0 0 1px rgba(215, 58, 52, 0.5),
+          1px 0 0 #c9bfa6,
+          2px 0 0 #9f752c,
+          3px 0 3px rgba(0, 0, 0, 0.4);
+      }
     }
     @media (max-width: 560px) {
       body { padding: 12px 8px 24px; }
@@ -146,8 +299,9 @@
       .setting-layout { grid-template-columns: 1fr; }
       .players { gap: 6px; }
       .player { padding: 7px; }
-      .tile { min-width: 23px; }
-      .river .tile { min-width: 20px; }
+      .tile { min-width: 24px; }
+      .river .tile { width: 21px; min-width: 21px; height: 28px; }
+      .melds .tile { width: 21px; min-width: 21px; height: 28px; }
       .room-badge, .share-button { font-size: 10px; }
     }
   </style>
@@ -295,9 +449,34 @@
       return result;
     }
 
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const TILE_FONT = '"Yu Mincho", "Hiragino Mincho ProN", "BIZ UDPMincho", "MS PMincho", "Noto Serif JP", Georgia, serif';
+
+    function svgEl(name, attributes = {}) {
+      const element = document.createElementNS(SVG_NS, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, String(value));
+      }
+      return element;
+    }
+
+    function makeTileSvg() {
+      const svg = svgEl("svg", { viewBox: "0 0 42 56", "aria-hidden": "true" });
+      svg.classList.add("tile-graphic");
+      return svg;
+    }
+
+    function addAkaGem(svg, x = 35.5, y = 49.5, r = 2.4) {
+      svg.append(
+        svgEl("circle", { cx: x, cy: y, r: r + 0.7, fill: "#a81218", opacity: "0.35" }),
+        svgEl("circle", { cx: x, cy: y, r, fill: "#e01d24", stroke: "#f3c556", "stroke-width": "0.75" }),
+        svgEl("circle", { cx: x - r * 0.3, cy: y - r * 0.3, r: r * 0.36, fill: "#fff2c2", opacity: "0.9" })
+      );
+    }
+
     function tileNode(tile, extraClass) {
       const node = document.createElement("span");
-      const aka = tile.red && state.settings.aka_dora;
+      const aka = Boolean(tile.red && state.settings.aka_dora);
       node.className = "tile" + (aka ? " red" : "") + (extraClass ? " " + extraClass : "");
       node.setAttribute("role", "img");
       node.setAttribute("aria-label", tile.label + (aka ? "、赤ドラ" : ""));
@@ -306,110 +485,364 @@
       const face = document.createElement("span");
       face.className = "tile-face";
       if (tile.type < 9) {
-        face.append(renderManFace(tile.type % 9 + 1));
+        face.append(renderManFace(tile.type % 9 + 1, aka));
+      } else if (tile.type < 18) {
+        face.append(renderPinFace(tile.type % 9 + 1, aka));
       } else if (tile.type < 27) {
-        face.append(renderSuitedGraphic(tile.type < 18 ? "pin" : "sou", tile.type % 9 + 1));
+        face.append(renderSouFace(tile.type % 9 + 1, aka));
       } else {
-        const honor = document.createElement("span");
-        const honorIndex = tile.type - 27;
-        honor.className = "tile-honor " + (honorIndex < 4 ? "wind" : ["haku", "hatsu", "chun"][honorIndex - 4]);
-        honor.textContent = tile.label;
-        face.append(honor);
+        face.append(renderHonorFace(tile.type - 27, tile.label));
       }
       node.append(face);
-      if (aka) {
-        const badge = document.createElement("span");
-        badge.className = "tile-corner";
-        badge.textContent = "赤";
-        node.append(badge);
-      }
       return node;
     }
 
-    function renderManFace(rank) {
-      const face = document.createElement("span");
-      face.className = "tile-man-face";
-      const number = document.createElement("span");
-      number.className = "tile-man-rank";
-      number.textContent = ["一", "二", "三", "四", "五", "六", "七", "八", "九"][rank - 1];
-      const suit = document.createElement("span");
-      suit.className = "tile-man-suit";
-      suit.textContent = "萬";
-      face.append(number, suit);
-      return face;
+    function addCarvedText(parent, text, x, y, size, color, scaleX = 1, scaleY = 1, strokeWidth = 0.75) {
+      const group = svgEl("g", {
+        transform: `translate(${x} ${y}) scale(${scaleX} ${scaleY})`
+      });
+      const common = {
+        x: 0,
+        y: 0,
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-family": TILE_FONT,
+        "font-size": size,
+        "font-weight": "900",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round",
+        "paint-order": "stroke fill"
+      };
+      const highlight = svgEl("text", {
+        ...common,
+        y: 0.75,
+        fill: "#ffffff",
+        stroke: "#ffffff",
+        "stroke-width": strokeWidth,
+        opacity: "0.7"
+      });
+      highlight.textContent = text;
+      const glyph = svgEl("text", {
+        ...common,
+        fill: color,
+        stroke: color,
+        "stroke-width": strokeWidth
+      });
+      glyph.textContent = text;
+      group.append(highlight, glyph);
+      parent.append(group);
     }
 
-    function renderSuitedGraphic(suit, rank) {
-      const namespace = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(namespace, "svg");
-      svg.classList.add("tile-graphic");
-      svg.setAttribute("viewBox", "0 0 42 46");
-      svg.setAttribute("aria-hidden", "true");
-      const patterns = {
-        1: [[1, 1]],
-        2: [[0, 0], [2, 2]],
-        3: [[0, 0], [1, 1], [2, 2]],
-        4: [[0, 0], [2, 0], [0, 2], [2, 2]],
-        5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
-        6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]],
-        7: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2], [1, 1]],
-        8: [[0, 0], [0, 1], [0, 2], [0, 3], [2, 0], [2, 1], [2, 2], [2, 3]],
-        9: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
-      };
-      const positions = patterns[rank];
-      const hasFourthRow = positions.some(([, row]) => row === 3);
-      const xs = hasFourthRow ? [11, 21, 31] : [9, 21, 33];
-      const ys = hasFourthRow ? [6, 17, 28, 39] : [8, 23, 38];
-      const makeElement = (name, attributes) => {
-        const element = document.createElementNS(namespace, name);
-        for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
-        return element;
-      };
+    function renderManFace(rank, aka) {
+      const svg = makeTileSvg();
+      const kanji = ["一", "二", "三", "四", "五", "六", "七", "八", "九"][rank - 1];
+      const rankColor = aka ? "#d91c24" : "#151a17";
+      const suitColor = aka ? "#d91c24" : "#b81e24";
+      const rankSize = rank === 1 ? 25 : rank <= 3 ? 23.5 : 21.5;
+      const rankScaleX = rank === 1 ? 1.06 : 0.96;
+      const rankScaleY = rank === 1 ? 0.98 : 1.04;
+      addCarvedText(svg, kanji, 21, 14.5, rankSize, rankColor, rankScaleX, rankScaleY, 0.8);
+      addCarvedText(svg, "萬", 21, 39.5, 21.5, suitColor, 1.0, 1.06, 0.6);
+      if (aka) {
+        addAkaGem(svg, 36.2, 49.5, 2.2);
+      }
+      return svg;
+    }
 
-      if (suit === "sou" && rank === 1) {
-        const bird = makeElement("g", { "stroke-linecap": "round", "stroke-linejoin": "round" });
-        bird.append(
-          makeElement("path", { d: "M17 27 Q11 23 6 22 Q10 28 7 34 Q13 32 19 30 Z", fill: "#32804d", stroke: "#205b39", "stroke-width": "1" }),
-          makeElement("ellipse", { cx: "21", cy: "27", rx: "8", ry: "5.5", fill: "#3d8b50", stroke: "#205b39", "stroke-width": "1" }),
-          makeElement("path", { d: "M15 26 Q17 19 24 21 Q28 22 28 25 Q22 28 17 29 Z", fill: "#284d91", stroke: "#1d3c70", "stroke-width": ".8" }),
-          makeElement("path", { d: "M20 24 Q22 21 25 22 M18 26 Q21 23 24 24", fill: "none", stroke: "#c5d5e0", "stroke-width": ".8" }),
-          makeElement("circle", { cx: "27", cy: "19", r: "3.8", fill: "#3d8b50", stroke: "#205b39", "stroke-width": ".8" }),
-          makeElement("path", { d: "M24 15 Q26 11 28 15 Q30 11 31 16", fill: "#c13a35", stroke: "#8e2928", "stroke-width": ".7" }),
-          makeElement("path", { d: "M30 19 L35 20.5 L30 22 Z", fill: "#d8a842", stroke: "#96702e", "stroke-width": ".6" }),
-          makeElement("circle", { cx: "28", cy: "18.5", r: ".65", fill: "#18251b" }),
-          makeElement("path", { d: "M18 32 L17 36 M23 32 L24 36 M15 36 L18 36 M22 36 L25 36", fill: "none", stroke: "#9b7132", "stroke-width": "1.1" }),
-          makeElement("path", { d: "M11 24 Q7 18 10 15 Q14 18 15 22 M13 30 Q8 32 8 36", fill: "none", stroke: "#317746", "stroke-width": "1.4" })
-        );
-        svg.append(bird);
+    function drawPinCircle(parent, cx, cy, r, palette, petals = 10) {
+      const g = svgEl("g", {});
+      // わずかな彫り陰影
+      g.append(
+        svgEl("circle", { cx, cy: cy + 0.55, r: r + 0.4, fill: "#ffffff", opacity: "0.7" }),
+        svgEl("circle", { cx, cy, r: r + 0.25, fill: palette.edge }),
+        svgEl("circle", { cx, cy, r: r * 0.91, fill: "#fcf6e6" }),
+        svgEl("circle", { cx, cy, r: r * 0.82, fill: palette.main })
+      );
+      // 菊紋・花弁リング
+      const petalR = r * 0.61;
+      for (let i = 0; i < petals; i++) {
+        const angle = (Math.PI * 2 * i) / petals;
+        const px = cx + Math.cos(angle) * petalR;
+        const py = cy + Math.sin(angle) * petalR;
+        g.append(svgEl("circle", { cx: px, cy: py, r: r * 0.14, fill: "#fdf6e4" }));
+      }
+      g.append(
+        svgEl("circle", { cx, cy, r: r * 0.44, fill: "#fdf6e4", stroke: palette.edge, "stroke-width": Math.max(0.45, r * 0.08) }),
+        svgEl("circle", { cx, cy, r: r * 0.27, fill: palette.core }),
+        svgEl("circle", { cx: cx - r * 0.1, cy: cy - r * 0.1, r: r * 0.1, fill: "#ffffff", opacity: "0.65" })
+      );
+      parent.append(g);
+    }
+
+    function drawOnePin(parent) {
+      const cx = 21;
+      const cy = 28;
+      const g = svgEl("g", {});
+      g.append(
+        svgEl("circle", { cx, cy: cy + 0.8, r: 16.6, fill: "#ffffff", opacity: "0.75" }),
+        svgEl("circle", { cx, cy, r: 16.2, fill: "#132e58" }),
+        svgEl("circle", { cx, cy, r: 14.9, fill: "#fcf6e5" }),
+        svgEl("circle", { cx, cy, r: 13.7, fill: "#1b4582" })
+      );
+      // 外周の12枚菊花弁（緑・白交互アクセント）
+      for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 * i) / 12 - Math.PI / 2;
+        const px = cx + Math.cos(angle) * 10.6;
+        const py = cy + Math.sin(angle) * 10.6;
+        g.append(svgEl("ellipse", {
+          cx: px,
+          cy: py,
+          rx: "2.35",
+          ry: "1.45",
+          fill: i % 2 === 0 ? "#1e7c49" : "#fdf6e3",
+          stroke: "#102849",
+          "stroke-width": "0.35",
+          transform: `rotate(${(angle * 180) / Math.PI} ${px} ${py})`
+        }));
+      }
+      g.append(
+        svgEl("circle", { cx, cy, r: 8.1, fill: "#fdf6e3", stroke: "#132e58", "stroke-width": "0.7" }),
+        svgEl("circle", { cx, cy, r: 7.0, fill: "#c22127" })
+      );
+      // 内側の6弁花模様
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+        const px = cx + Math.cos(angle) * 4.55;
+        const py = cy + Math.sin(angle) * 4.55;
+        g.append(svgEl("circle", { cx: px, cy: py, r: "1.6", fill: "#fdf4dc" }));
+      }
+      g.append(
+        svgEl("circle", { cx, cy, r: 3.1, fill: "#1b4582", stroke: "#fdf4dc", "stroke-width": "0.7" }),
+        svgEl("circle", { cx, cy, r: 1.5, fill: "#d91f26" }),
+        svgEl("circle", { cx: cx - 0.55, cy: cy - 0.55, r: 0.55, fill: "#ffffff", opacity: "0.75" })
+      );
+      parent.append(g);
+    }
+
+    function renderPinFace(rank, aka) {
+      const svg = makeTileSvg();
+      const palettes = {
+        blue: { edge: "#132d54", main: "#1d4785", core: "#b92429" },
+        red: { edge: "#7f1419", main: "#c42228", core: "#1d4785" },
+        green: { edge: "#0f4e2e", main: "#1b7a48", core: "#1b7a48" },
+        aka: { edge: "#980e14", main: "#e01d24", core: "#f2c349" }
+      };
+      const colorFor = name => palettes[aka ? "aka" : name];
+
+      if (rank === 1) {
+        drawOnePin(svg);
         return svg;
       }
 
-      positions.forEach(([column, row], index) => {
-        if (suit === "pin") {
-          const cx = xs[column];
-          const cy = ys[row];
-          const color = ["#bb3b35", "#278051", "#294d96"][index % 3];
-          svg.append(
-            makeElement("circle", { cx, cy, r: "5.1", fill: "#a98b51", opacity: ".8" }),
-            makeElement("circle", { cx, cy, r: "4.6", fill: "#fff8e4", stroke: "#7d6941", "stroke-width": ".65" }),
-            makeElement("circle", { cx, cy, r: "3.8", fill: color, stroke: "#eee0bc", "stroke-width": ".75" }),
-            makeElement("circle", { cx, cy, r: "2.35", fill: "#fff5d8" }),
-            makeElement("circle", { cx, cy, r: "1.35", fill: color })
-          );
-        } else {
-          const cx = xs[column];
-          const cy = ys[row];
-          const color = ["#34784d", "#2d7645", "#244d92", "#347c56", "#bd3d37"][index % 5];
-          const bamboo = makeElement("g", {});
-          bamboo.append(
-            makeElement("rect", { x: cx - 3.2, y: cy - 6.5, width: "6.4", height: "13", rx: "3", fill: "#1d5035", stroke: "#173e2a", "stroke-width": ".65" }),
-            makeElement("rect", { x: cx - 2.3, y: cy - 5.5, width: "4.6", height: "11", rx: "2.2", fill: color }),
-            makeElement("path", { d: `M${cx - 2.1} ${cy - 2.5} Q${cx} ${cy - 1.8} ${cx + 2.1} ${cy - 2.5} M${cx - 2.1} ${cy + 2.5} Q${cx} ${cy + 1.8} ${cx + 2.1} ${cy + 2.5}`, fill: "none", stroke: "#d8d5a5", "stroke-width": ".9" }),
-            makeElement("path", { d: `M${cx - 2.2} ${cy - 4.2} Q${cx - 4} ${cy - 5.5} ${cx - 4.2} ${cy - 7} M${cx + 2.2} ${cy + 4.2} Q${cx + 4} ${cy + 5.5} ${cx + 4.2} ${cy + 7}`, fill: "none", stroke: "#397448", "stroke-width": ".9" })
-          );
-          svg.append(bamboo);
-        }
+      const layouts = {
+        2: { r: 7.8, petals: 10, items: [[21, 15.5, "blue"], [21, 40.5, "blue"]] },
+        3: { r: 6.8, petals: 10, items: [[11, 12.5, "blue"], [21, 28, "red"], [31, 43.5, "green"]] },
+        4: { r: 7.0, petals: 10, items: [[12, 16, "blue"], [30, 16, "blue"], [12, 40, "blue"], [30, 40, "blue"]] },
+        5: { r: 6.6, petals: 10, items: [[11, 13, "blue"], [31, 13, "blue"], [11, 43, "blue"], [31, 43, "blue"], [21, 28, "red"]] },
+        6: { r: 6.1, petals: 8, items: [[12.5, 12.5, "green"], [29.5, 12.5, "green"], [12.5, 29.5, "red"], [29.5, 29.5, "red"], [12.5, 43.5, "red"], [29.5, 43.5, "red"]] },
+        7: { r: 5.3, petals: 8, items: [[9.5, 10.5, "green"], [21, 15.5, "green"], [32.5, 20.5, "green"], [12.5, 32.5, "red"], [29.5, 32.5, "red"], [12.5, 44.5, "red"], [29.5, 44.5, "red"]] },
+        8: { r: 5.1, petals: 8, items: [[12.5, 10.5, "blue"], [29.5, 10.5, "blue"], [12.5, 22.2, "blue"], [29.5, 22.2, "blue"], [12.5, 33.8, "blue"], [29.5, 33.8, "blue"], [12.5, 45.5, "blue"], [29.5, 45.5, "blue"]] },
+        9: { r: 5.0, petals: 8, items: [[9, 13, "blue"], [21, 13, "blue"], [33, 13, "blue"], [9, 28, "red"], [21, 28, "red"], [33, 28, "red"], [9, 43, "green"], [21, 43, "green"], [33, 43, "green"]] }
+      };
+      const layout = layouts[rank];
+      for (const [cx, cy, color] of layout.items) {
+        drawPinCircle(svg, cx, cy, layout.r, colorFor(color), layout.petals);
+      }
+      return svg;
+    }
+
+    function drawBamboo(parent, cx, cy, height, colorName, angle = 0, hw = 3.2) {
+      const palettes = {
+        green: { edge: "#0f4729", main: "#1d7e48", hi: "#79c794", knot: "#f9f4e2", band: "#1d7e48" },
+        red: { edge: "#7e1519", main: "#c72329", hi: "#f08d85", knot: "#f9f4e2", band: "#c72329" },
+        aka: { edge: "#980e14", main: "#e21e26", hi: "#ff9b8e", knot: "#fff1c7", band: "#e3b13d" }
+      };
+      const p = palettes[colorName];
+      const hh = height / 2;
+      const bodyPath =
+        `M ${-hw * 0.78} ${-hh} ` +
+        `Q 0 ${-hh - 1.35} ${hw * 0.78} ${-hh} ` +
+        `Q ${hw * 1.15} ${-hh * 0.52} ${hw * 0.72} 0 ` +
+        `Q ${hw * 1.15} ${hh * 0.52} ${hw * 0.78} ${hh} ` +
+        `Q 0 ${hh + 1.35} ${-hw * 0.78} ${hh} ` +
+        `Q ${-hw * 1.15} ${hh * 0.52} ${-hw * 0.72} 0 ` +
+        `Q ${-hw * 1.15} ${-hh * 0.52} ${-hw * 0.78} ${-hh} Z`;
+
+      const g = svgEl("g", {
+        transform: angle ? `translate(${cx} ${cy}) rotate(${angle})` : `translate(${cx} ${cy})`
       });
+      g.append(
+        svgEl("path", { d: bodyPath, transform: "translate(0 0.6)", fill: "#ffffff", opacity: "0.7" }),
+        svgEl("path", { d: bodyPath, fill: p.main, stroke: p.edge, "stroke-width": "0.95", "stroke-linejoin": "round" }),
+        // 左側ハイライト
+        svgEl("path", {
+          d: `M ${-hw * 0.32} ${-hh + 2} L ${-hw * 0.32} ${-2.1} M ${-hw * 0.32} 2.1 L ${-hw * 0.32} ${hh - 2}`,
+          fill: "none",
+          stroke: p.hi,
+          "stroke-width": "1.1",
+          "stroke-linecap": "round",
+          opacity: "0.75"
+        }),
+        // 上下の竹節（白カーブ）
+        svgEl("path", {
+          d: `M ${-hw * 0.72} ${-hh + 2.8} Q 0 ${-hh + 4.0} ${hw * 0.72} ${-hh + 2.8}`,
+          fill: "none",
+          stroke: p.knot,
+          "stroke-width": "1.15",
+          "stroke-linecap": "round"
+        }),
+        svgEl("path", {
+          d: `M ${-hw * 0.72} ${hh - 2.8} Q 0 ${hh - 4.0} ${hw * 0.72} ${hh - 2.8}`,
+          fill: "none",
+          stroke: p.knot,
+          "stroke-width": "1.15",
+          "stroke-linecap": "round"
+        }),
+        // 中央の節バンド
+        svgEl("rect", {
+          x: -hw * 0.88,
+          y: -1.15,
+          width: hw * 1.76,
+          height: 2.3,
+          rx: 1.05,
+          fill: p.knot,
+          stroke: p.edge,
+          "stroke-width": "0.45"
+        }),
+        svgEl("line", {
+          x1: -hw * 0.45,
+          y1: 0,
+          x2: hw * 0.45,
+          y2: 0,
+          stroke: p.band,
+          "stroke-width": "0.65",
+          "stroke-linecap": "round"
+        })
+      );
+      parent.append(g);
+    }
+
+    function drawOneSou(parent) {
+      const bird = svgEl("g", { "stroke-linecap": "round", "stroke-linejoin": "round" });
+      // 止まり木の小枝と葉
+      bird.append(
+        svgEl("path", { d: "M 9 45 Q 21 41.5 34 44.5", fill: "none", stroke: "#6c4b26", "stroke-width": "2.2" }),
+        svgEl("path", { d: "M 13 44 Q 9 40 7 42.5 Q 9.5 46 13 44 Z", fill: "#287e4b", stroke: "#144a2a", "stroke-width": "0.6" }),
+        svgEl("path", { d: "M 30 43.8 Q 34.5 40 36.5 43 Q 34 46 30 43.8 Z", fill: "#287e4b", stroke: "#144a2a", "stroke-width": "0.6" })
+      );
+      // 広がった尾羽（3房 + 目玉紋）
+      bird.append(
+        svgEl("path", { d: "M 18 32 Q 10 29 5 23 Q 8.5 23 12 24.5 Q 7 18.5 8 12.5 Q 13 15.5 16.5 21 Q 14.5 13.5 17 8.5 Q 21.5 13.5 21.5 22.5 Z", fill: "#1d7a47", stroke: "#104628", "stroke-width": "0.95" }),
+        svgEl("path", { d: "M 17 34 Q 10.5 34 6.5 38 Q 10 40.5 15.5 39 Q 19 37 20 34 Z", fill: "#186b3e", stroke: "#104628", "stroke-width": "0.85" }),
+        // 尾羽の目玉模様
+        svgEl("circle", { cx: "10.8", cy: "17.5", r: "2.1", fill: "#e6b843", stroke: "#104628", "stroke-width": "0.45" }),
+        svgEl("circle", { cx: "10.8", cy: "17.5", r: "1.05", fill: "#1f4785" }),
+        svgEl("circle", { cx: "17.4", cy: "13.2", r: "2.1", fill: "#e6b843", stroke: "#104628", "stroke-width": "0.45" }),
+        svgEl("circle", { cx: "17.4", cy: "13.2", r: "1.05", fill: "#c62428" }),
+        svgEl("circle", { cx: "9.8", cy: "25.8", r: "1.9", fill: "#e6b843", stroke: "#104628", "stroke-width": "0.45" }),
+        svgEl("circle", { cx: "9.8", cy: "25.8", r: "0.95", fill: "#1f4785" })
+      );
+      // 脚
+      bird.append(
+        svgEl("path", { d: "M 20.5 38 L 19.5 43 M 25.5 38 L 26.5 43", fill: "none", stroke: "#8a5a26", "stroke-width": "1.5" })
+      );
+      // 胴体
+      bird.append(
+        svgEl("ellipse", { cx: "23", cy: "32.5", rx: "7.8", ry: "6.4", fill: "#22854e", stroke: "#104628", "stroke-width": "0.95" }),
+        // 胸の明るいアクセント
+        svgEl("path", { d: "M 26.5 29 Q 30 31.8 28.5 35.8 Q 25.5 37.5 23.5 36.2 Q 25.5 32.8 26.5 29 Z", fill: "#d9e9d6", opacity: "0.65" }),
+        // 濃紺の翼
+        svgEl("path", { d: "M 16.5 31.5 Q 19 25 26 27.5 Q 29.2 29.2 28.5 32.5 Q 22.8 35.2 16.5 31.5 Z", fill: "#1d4685", stroke: "#10284c", "stroke-width": "0.8" }),
+        svgEl("path", { d: "M 20 29.5 Q 23.2 27.8 26.5 29.5 M 19 31.5 Q 22.4 30.1 25.6 31.6", fill: "none", stroke: "#dae6f5", "stroke-width": "0.75" })
+      );
+      // 首と頭
+      bird.append(
+        svgEl("path", { d: "M 24.5 28.5 Q 26.5 23.5 26 19.5 Q 29.5 19.5 30 23 Q 29.8 26.5 27.5 29 Z", fill: "#22854e", stroke: "#104628", "stroke-width": "0.85" }),
+        // 冠羽（赤）
+        svgEl("path", { d: "M 26.5 17.5 Q 24 12.2 26.2 11.2 Q 27.8 11.8 27.6 16.8", fill: "#cc2529", stroke: "#7f1419", "stroke-width": "0.55" }),
+        svgEl("path", { d: "M 28 17 Q 28.2 11.5 30.2 12 Q 31 13.5 29.2 17.2", fill: "#cc2529", stroke: "#7f1419", "stroke-width": "0.55" }),
+        svgEl("circle", { cx: "28", cy: "20.2", r: "4.1", fill: "#22854e", stroke: "#104628", "stroke-width": "0.85" }),
+        // くちばし
+        svgEl("path", { d: "M 31.8 19.5 L 36.8 21.1 L 31.5 22.7 Z", fill: "#e3b13d", stroke: "#8a621c", "stroke-width": "0.6" }),
+        // 目
+        svgEl("circle", { cx: "29.2", cy: "19.7", r: "1.15", fill: "#fdf9ee" }),
+        svgEl("circle", { cx: "29.5", cy: "19.7", r: "0.65", fill: "#131c15" }),
+        // 赤いほっぺ模様
+        svgEl("circle", { cx: "27.8", cy: "21.6", r: "0.85", fill: "#cc2a2e", opacity: "0.85" })
+      );
+      parent.append(bird);
+    }
+
+    function renderSouFace(rank, aka) {
+      const svg = makeTileSvg();
+      if (rank === 1) {
+        drawOneSou(svg);
+        return svg;
+      }
+      const colorFor = name => (aka ? "aka" : name);
+      const layouts = {
+        2: [[21, 16.5, 18.2, "green", 0], [21, 39.5, 18.2, "green", 0]],
+        3: [[21, 16.2, 17.5, "green", 0], [13, 39.5, 17.5, "green", 0], [29, 39.5, 17.5, "green", 0]],
+        4: [[13, 16.2, 17.5, "green", 0], [29, 16.2, 17.5, "green", 0], [13, 39.8, 17.5, "green", 0], [29, 39.8, 17.5, "green", 0]],
+        5: [[11.5, 15.2, 15.8, "green", 0], [30.5, 15.2, 15.8, "green", 0], [21, 28, 15.8, "red", 0], [11.5, 40.8, 15.8, "green", 0], [30.5, 40.8, 15.8, "green", 0]],
+        6: [[10.5, 16.2, 17.5, "green", 0], [21, 16.2, 17.5, "green", 0], [31.5, 16.2, 17.5, "green", 0], [10.5, 39.8, 17.5, "green", 0], [21, 39.8, 17.5, "green", 0], [31.5, 39.8, 17.5, "green", 0]],
+        7: [[21, 11.2, 13.0, "red", 0], [10.5, 28.5, 13.2, "green", 0], [21, 28.5, 13.2, "green", 0], [31.5, 28.5, 13.2, "green", 0], [10.5, 44.2, 13.2, "green", 0], [21, 44.2, 13.2, "green", 0], [31.5, 44.2, 13.2, "green", 0]],
+        8: [
+          [6.6, 16.5, 16.2, "green", 0, 2.7],
+          [16.0, 16.2, 15.6, "green", 18, 2.7],
+          [26.0, 16.2, 15.6, "green", -18, 2.7],
+          [35.4, 16.5, 16.2, "green", 0, 2.7],
+          [6.6, 39.5, 16.2, "green", 0, 2.7],
+          [16.0, 39.8, 15.6, "green", -18, 2.7],
+          [26.0, 39.8, 15.6, "green", 18, 2.7],
+          [35.4, 39.5, 16.2, "green", 0, 2.7]
+        ],
+        9: [
+          [10.5, 11.8, 13.4, "green", 0, 2.9], [21, 11.8, 13.4, "red", 0, 2.9], [31.5, 11.8, 13.4, "green", 0, 2.9],
+          [10.5, 28.0, 13.4, "green", 0, 2.9], [21, 28.0, 13.4, "red", 0, 2.9], [31.5, 28.0, 13.4, "green", 0, 2.9],
+          [10.5, 44.2, 13.4, "green", 0, 2.9], [21, 44.2, 13.4, "red", 0, 2.9], [31.5, 44.2, 13.4, "green", 0, 2.9]
+        ]
+      };
+      for (const [cx, cy, h, color, angle, hw] of layouts[rank]) {
+        drawBamboo(svg, cx, cy, h, colorFor(color), angle, hw);
+      }
+      return svg;
+    }
+
+    function renderHonorFace(honorIndex, label) {
+      const svg = makeTileSvg();
+      if (honorIndex === 4) {
+        // 白：無地の象牙牌＋わずかなレリーフ内枠
+        svg.append(
+          svgEl("rect", {
+            x: "6.5",
+            y: "7.5",
+            width: "29",
+            height: "41",
+            rx: "3.5",
+            fill: "none",
+            stroke: "#d8d1bd",
+            "stroke-width": "1.2"
+          }),
+          svgEl("rect", {
+            x: "7.8",
+            y: "8.8",
+            width: "26.4",
+            height: "38.4",
+            rx: "2.6",
+            fill: "#fffef9",
+            stroke: "#ece6d6",
+            "stroke-width": "0.8",
+            opacity: "0.8"
+          })
+        );
+        return svg;
+      }
+      const colors = ["#151a17", "#151a17", "#151a17", "#151a17", "", "#116e3c", "#c31f25"];
+      const size = honorIndex === 5 ? 28.5 : honorIndex === 6 ? 30 : 29;
+      const scaleX = honorIndex === 6 ? 0.96 : 0.95;
+      const scaleY = honorIndex === 5 ? 1.06 : 1.08;
+      addCarvedText(svg, label, 21, 28, size, colors[honorIndex], scaleX, scaleY, 0.8);
       return svg;
     }
 
