@@ -412,6 +412,7 @@
     const COLS = 10;
     const ROWS = 20;
     const CELL = 30;
+    const LOCK_DELAY = 0.5;
     const shapes = {
       I: { color: "#59e1ff", matrix: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]] },
       O: { color: "#ffd166", matrix: [[1, 1], [1, 1]] },
@@ -769,7 +770,7 @@
       if (state !== "playing") return;
       if (groundedTimer !== null) {
         groundedTimer += dt;
-        if (groundedTimer >= 0.1) {
+        if (groundedTimer >= LOCK_DELAY) {
           lockPiece();
           return;
         }
