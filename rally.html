@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>レーダーラリー</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #080d12;
+      color: #f5cb5c;
+    }
+
+    .game-shell {
+      width: min(96vw, 920px);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: clamp(20px, 4vw, 32px);
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 12px rgba(245, 203, 92, 0.45);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      align-items: start;
+      gap: 10px;
+    }
+
+    #game {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #e6b84f;
+      background: #171d21;
+      image-rendering: pixelated;
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .stat,
+    .radar-panel {
+      padding: 8px;
+      border: 1px solid #66552b;
+      background: #10161a;
+    }
+
+    .stat-label {
+      display: block;
+      color: #aab4b6;
+      font-size: 11px;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 3px;
+      color: #fff3cc;
+      font-size: 18px;
+    }
+
+    .radar-panel {
+      padding-bottom: 5px;
+    }
+
+    #radar {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      background: #081719;
+      image-rendering: pixelated;
+    }
+
+    .radar-legend {
+      margin: 5px 0 0;
+      color: #aab4b6;
+      font-size: 10px;
+    }
+
+    .touch-controls {
+      display: none;
+      width: max-content;
+      margin: 10px auto;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 48px);
+      grid-template-areas:
+        ". up smoke"
+        "left down right";
+      gap: 5px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .touch-controls button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 3px;
+      font-size: 14px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .touch-controls [data-action="up"] { grid-area: up; }
+    .touch-controls [data-action="left"] { grid-area: left; }
+    .touch-controls [data-action="right"] { grid-area: right; }
+    .touch-controls [data-action="down"] { grid-area: down; }
+    .touch-controls [data-action="smoke"] { grid-area: smoke; }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      color: #c3ccce;
+      font-size: 12px;
+    }
+
+    button,
+    .menu-link {
+      display: inline-block;
+      border: 1px solid #e6b84f;
+      border-radius: 0;
+      padding: 8px 12px;
+      background: #151c20;
+      color: #f5cb5c;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:hover,
+    button:focus-visible,
+    .menu-link:hover,
+    .menu-link:focus-visible {
+      background: #f5cb5c;
+      color: #080d12;
+    }
+
+    body.preview-mode {
+      width: 100vw;
+      height: 100vh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    body.preview-mode .game-shell {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    body.preview-mode h1,
+    body.preview-mode .side-panel,
+    body.preview-mode .touch-controls,
+    body.preview-mode .controls {
+      display: none;
+    }
+
+    body.preview-mode .stage {
+      display: block;
+      width: 100%;
+    }
+
+    body.preview-mode #game {
+      width: min(100vw, 126.67vh);
+      max-height: 100vh;
+      border: 0;
+    }
+
+    @media (max-width: 700px), (pointer: coarse) {
+      body {
+        min-height: 100vh;
+        padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+      }
+
+      .game-shell {
+        width: min(98vw, 620px);
+      }
+
+      .stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+
+      .side-panel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .radar-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr);
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+      }
+
+      .radar-panel .stat-label {
+        grid-row: 1 / 3;
+      }
+
+      #radar {
+        grid-row: 1 / 3;
+        grid-column: 2;
+        width: 100%;
+        max-height: 72px;
+        margin: 0;
+      }
+
+      .radar-legend {
+        display: none;
+      }
+
+      .stat {
+        padding: 4px 6px;
+      }
+
+      .stat-label {
+        font-size: 9px;
+      }
+
+      .stat-value {
+        font-size: 15px;
+      }
+
+      .touch-controls {
+        display: grid;
+      }
+
+      .controls {
+        justify-content: center;
+      }
+
+      .controls > span {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <h1>RADAR RALLY</h1>
+    <div class="stage">
+      <canvas id="game" width="608" height="480" aria-label="迷路を走って旗を集めるラリーゲーム"></canvas>
+      <aside class="side-panel" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="score">00000</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">FLAGS</span>
+          <span class="stat-value" id="flags">0 / 33</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LIVES</span>
+          <span class="stat-value" id="lives">3</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">STAGE</span>
+          <span class="stat-value" id="stage">1</span>
+        </div>
+        <div class="radar-panel">
+          <span class="stat-label">RADAR</span>
+          <canvas id="radar" width="170" height="118" aria-label="旗と車の位置を示すレーダー"></canvas>
+          <p class="radar-legend">● 自車　● 敵車　◆ 旗　□ 白枠は表示範囲</p>
+        </div>
+      </aside>
+    </div>
+    <div class="touch-controls" role="group" aria-label="タッチ操作">
+      <button type="button" data-action="up" aria-label="上へ">▲</button>
+      <button type="button" data-action="left" aria-label="左へ">◀</button>
+      <button type="button" data-action="down" aria-label="下へ">▼</button>
+      <button type="button" data-action="right" aria-label="右へ">▶</button>
+      <button type="button" data-action="smoke" aria-label="煙幕">煙幕</button>
+    </div>
+    <div class="controls">
+      <span>矢印 / WASD: 運転　Space: 煙幕（近くの敵を一時停止、2.4秒ごと）</span>
+      <a class="menu-link" href="index.html">メニューに戻る</a>
+      <button id="restart" type="button">リスタート</button>
+    </div>
+  </main>
+
+  <script>
+    const previewMode = new URLSearchParams(window.location.search).get("preview") === "1";
+    if (previewMode) document.body.classList.add("preview-mode");
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const radar = document.getElementById("radar");
+    const radarCtx = radar.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+    const flagsDisplay = document.getElementById("flags");
+    const livesDisplay = document.getElementById("lives");
+    const stageDisplay = document.getElementById("stage");
+    const restartButton = document.getElementById("restart");
+
+    const TILE = 32;
+    const COLS = 37;
+    const ROWS = 27;
+    const WORLD_WIDTH = COLS * TILE;
+    const WORLD_HEIGHT = ROWS * TILE;
+    const WALL_ROWS = [
+      { row: 3, gaps: [4, 10, 16, 22, 28, 33] },
+      { row: 6, gaps: [2, 8, 14, 20, 26, 32] },
+      { row: 9, gaps: [5, 11, 17, 23, 29, 34] },
+      { row: 12, gaps: [3, 9, 15, 21, 27, 33] },
+      { row: 15, gaps: [6, 12, 18, 24, 30, 34] },
+      { row: 18, gaps: [4, 10, 16, 22, 28, 33] },
+      { row: 21, gaps: [2, 8, 14, 20, 26, 32] },
+      { row: 24, gaps: [5, 11, 17, 23, 29, 34] }
+    ];
+    const FLAG_SITES = [
+      [4, 1], [12, 1], [21, 1], [31, 1],
+      [7, 4], [17, 4], [27, 4], [33, 4],
+      [3, 7], [11, 7], [20, 7], [30, 7],
+      [7, 10], [16, 10], [25, 10],
+      [4, 13], [13, 13], [22, 13], [31, 13],
+      [8, 16], [17, 16], [26, 16], [34, 16],
+      [3, 19], [12, 19], [21, 19], [30, 19],
+      [7, 22], [17, 22], [27, 22],
+      [4, 25], [19, 25], [32, 25]
+    ];
+    const STARTS = [{ x: 1, y: 1 }, { x: 35, y: 1 }, { x: 35, y: 25 }, { x: 1, y: 25 }];
+    const DIRECTIONS = [
+      { x: 0, y: -1, name: "up" },
+      { x: 1, y: 0, name: "right" },
+      { x: 0, y: 1, name: "down" },
+      { x: -1, y: 0, name: "left" }
+    ];
+    const KEY_DIRECTIONS = {
+      ArrowUp: "up", w: "up", W: "up",
+      ArrowRight: "right", d: "right", D: "right",
+      ArrowDown: "down", s: "down", S: "down",
+      ArrowLeft: "left", a: "left", A: "left"
+    };
+
+    const maze = Array.from({ length: ROWS }, (_, y) =>
+      Array.from({ length: COLS }, (_, x) =>
+        x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? "#" : "."
+      )
+    );
+    WALL_ROWS.forEach(({ row, gaps }) => {
+      for (let x = 2; x < COLS - 2; x += 1) {
+        if (!gaps.includes(x)) maze[row][x] = "#";
+      }
+    });
+
+    let player;
+    let enemies;
+    let flags;
+    let score = 0;
+    let lives = 3;
+    let level = 1;
+    let smoke;
+    let smokeCooldown;
+    let invulnerable;
+    let cameraX = 0;
+    let cameraY = 0;
+    let state = "playing";
+    let lastTime = 0;
+    let animationId;
+    const heldDirections = new Set();
+    const smokes = [];
+
+    function isRoad(x, y) {
+      return x >= 0 && x < COLS && y >= 0 && y < ROWS && maze[y][x] !== "#";
+    }
+
+    function createCar(x, y, color, direction) {
+      return { x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, color, direction, stunned: 0, pathTimer: 0 };
+    }
+
+    function resetPositions() {
+      player = createCar(STARTS[0].x, STARTS[0].y, "#ffe16b", "right");
+      enemies = [
+        createCar(STARTS[1].x, STARTS[1].y, "#ff6d55", "left"),
+        createCar(STARTS[2].x, STARTS[2].y, "#e65b6c", "up"),
+        createCar(STARTS[3].x, STARTS[3].y, "#f18a55", "right")
+      ];
+      cameraX = 0;
+      cameraY = 0;
+    }
+
+    function placeFlags() {
+      flags = FLAG_SITES.map(([x, y]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }));
+      updateHud();
+    }
+
+    function updateHud() {
+      scoreDisplay.textContent = score.toString().padStart(5, "0");
+      flagsDisplay.textContent = `${FLAG_SITES.length - flags.length} / ${FLAG_SITES.length}`;
+      livesDisplay.textContent = lives.toString();
+      stageDisplay.textContent = level.toString();
+    }
+
+    function restartGame() {
+      score = 0;
+      lives = 3;
+      level = 1;
+      smoke = null;
+      smokeCooldown = 0;
+      invulnerable = 0;
+      smokes.length = 0;
+      heldDirections.clear();
+      resetPositions();
+      placeFlags();
+      state = "playing";
+    }
+
+    function directionFromInput() {
+      const recent = Array.from(heldDirections).pop();
+      return recent || null;
+    }
+
+    function drivePlayer(dt) {
+      const directionName = directionFromInput();
+      if (!directionName) return;
+      const direction = DIRECTIONS.find((item) => item.name === directionName);
+      player.direction = directionName;
+      const speed = 145 + Math.min(level - 1, 5) * 5;
+      const dx = direction.x * speed * dt;
+      const dy = direction.y * speed * dt;
+      const radius = 9;
+      const canMoveTo = (x, y) => {
+        const checks = [
+          [x - radius, y - radius], [x + radius, y - radius],
+          [x - radius, y + radius], [x + radius, y + radius]
+        ];
+        return checks.every(([px, py]) => isRoad(Math.floor(px / TILE), Math.floor(py / TILE)));
+      };
+      if (canMoveTo(player.x + dx, player.y)) player.x += dx;
+      if (canMoveTo(player.x, player.y + dy)) player.y += dy;
+    }
+
+    function updateCamera(dt) {
+      const targetX = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
+      const targetY = Math.max(0, Math.min(WORLD_HEIGHT - canvas.height, player.y - canvas.height / 2));
+      const follow = 1 - Math.exp(-dt * 8);
+      cameraX += (targetX - cameraX) * follow;
+      cameraY += (targetY - cameraY) * follow;
+    }
+
+    function findNextStep(startX, startY, goalX, goalY) {
+      const startKey = `${startX},${startY}`;
+      const goalKey = `${goalX},${goalY}`;
+      const queue = [[startX, startY]];
+      const previous = new Map([[startKey, null]]);
+      for (let index = 0; index < queue.length; index += 1) {
+        const [x, y] = queue[index];
+        const key = `${x},${y}`;
+        if (key === goalKey) break;
+        for (const direction of DIRECTIONS) {
+          const nextX = x + direction.x;
+          const nextY = y + direction.y;
+          const nextKey = `${nextX},${nextY}`;
+          if (isRoad(nextX, nextY) && !previous.has(nextKey)) {
+            previous.set(nextKey, key);
+            queue.push([nextX, nextY]);
+          }
+        }
+      }
+      if (!previous.has(goalKey) || startKey === goalKey) return null;
+      let stepKey = goalKey;
+      while (previous.get(stepKey) !== startKey) {
+        stepKey = previous.get(stepKey);
+        if (stepKey === null) return null;
+      }
+      return stepKey.split(",").map(Number);
+    }
+
+    function updateEnemies(dt) {
+      const goalX = Math.floor(player.x / TILE);
+      const goalY = Math.floor(player.y / TILE);
+      enemies.forEach((enemy) => {
+        if (enemy.stunned > 0) {
+          enemy.stunned = Math.max(0, enemy.stunned - dt);
+          return;
+        }
+        const currentX = Math.round(enemy.x / TILE - 0.5);
+        const currentY = Math.round(enemy.y / TILE - 0.5);
+        const centerX = (currentX + 0.5) * TILE;
+        const centerY = (currentY + 0.5) * TILE;
+        if (Math.hypot(enemy.x - centerX, enemy.y - centerY) < 1) {
+          const step = findNextStep(currentX, currentY, goalX, goalY);
+          if (step) {
+            enemy.targetX = (step[0] + 0.5) * TILE;
+            enemy.targetY = (step[1] + 0.5) * TILE;
+            enemy.direction = step[0] > currentX ? "right"
+              : step[0] < currentX ? "left"
+                : step[1] > currentY ? "down" : "up";
+          }
+        }
+        if (enemy.targetX === undefined) {
+          enemy.targetX = enemy.x;
+          enemy.targetY = enemy.y;
+        }
+        const dx = enemy.targetX - enemy.x;
+        const dy = enemy.targetY - enemy.y;
+        const distance = Math.hypot(dx, dy);
+        const speed = 72 + Math.min(level - 1, 6) * 5;
+        const stepDistance = Math.min(distance, speed * dt);
+        if (distance > 0) {
+          enemy.x += dx / distance * stepDistance;
+          enemy.y += dy / distance * stepDistance;
+        }
+      });
+    }
+
+    function deploySmoke() {
+      if (state !== "playing" || smokeCooldown > 0) return;
+      smokeCooldown = 2.4;
+      smokes.push({ x: player.x, y: player.y, life: 0.75 });
+      enemies.forEach((enemy) => {
+        if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < TILE * 3.2) {
+          enemy.stunned = Math.max(enemy.stunned, 2.2);
+          delete enemy.targetX;
+          delete enemy.targetY;
+        }
+      });
+    }
+
+    function collectFlags() {
+      for (let index = flags.length - 1; index >= 0; index -= 1) {
+        const flag = flags[index];
+        if (Math.hypot(flag.x - player.x, flag.y - player.y) < TILE * 0.45) {
+          flags.splice(index, 1);
+          score += 100 * level;
+        }
+      }
+      if (flags.length === 0) {
+        score += 500 * level;
+        level += 1;
+        placeFlags();
+        resetPositions();
+      }
+      updateHud();
+    }
+
+    function checkCollision() {
+      if (invulnerable > 0) return;
+      if (enemies.some((enemy) => enemy.stunned <= 0 && Math.hypot(enemy.x - player.x, enemy.y - player.y) < TILE * 0.48)) {
+        lives -= 1;
+        if (lives <= 0) {
+          state = "over";
+        } else {
+          resetPositions();
+          invulnerable = 1.8;
+        }
+        updateHud();
+      }
+    }
+
+    function update(dt) {
+      if (state !== "playing") return;
+      smokeCooldown = Math.max(0, smokeCooldown - dt);
+      invulnerable = Math.max(0, invulnerable - dt);
+      smokes.forEach((puff) => { puff.life -= dt; });
+      for (let index = smokes.length - 1; index >= 0; index -= 1) {
+        if (smokes[index].life <= 0) smokes.splice(index, 1);
+      }
+      drivePlayer(dt);
+      updateEnemies(dt);
+      collectFlags();
+      checkCollision();
+      updateCamera(dt);
+    }
+
+    function drawCar(context, car, x, y, size, isPlayer) {
+      context.save();
+      context.translate(x, y);
+      const angle = car.direction === "right" ? 0
+        : car.direction === "down" ? Math.PI / 2
+          : car.direction === "left" ? Math.PI : -Math.PI / 2;
+      context.rotate(angle);
+      if (isPlayer && invulnerable > 0 && Math.floor(invulnerable * 10) % 2 === 0) {
+        context.globalAlpha = 0.45;
+      }
+      context.fillStyle = "#111";
+      context.fillRect(-size * 0.46, -size * 0.36, size * 0.28, size * 0.18);
+      context.fillRect(size * 0.18, -size * 0.36, size * 0.28, size * 0.18);
+      context.fillRect(-size * 0.46, size * 0.18, size * 0.28, size * 0.18);
+      context.fillRect(size * 0.18, size * 0.18, size * 0.28, size * 0.18);
+      context.fillStyle = car.stunned > 0 ? "#8ea0a2" : car.color;
+      context.fillRect(-size * 0.48, -size * 0.27, size * 0.96, size * 0.54);
+      context.fillStyle = isPlayer ? "#fff6b8" : "#ffd3b0";
+      context.fillRect(size * 0.04, -size * 0.18, size * 0.24, size * 0.36);
+      context.fillStyle = "#f7f3d9";
+      context.fillRect(size * 0.4, -size * 0.2, size * 0.06, size * 0.12);
+      context.fillRect(size * 0.4, size * 0.08, size * 0.06, size * 0.12);
+      context.restore();
+    }
+
+    function drawFlag(context, x, y, size) {
+      context.fillStyle = "#fff2c2";
+      context.fillRect(x - size * 0.04, y - size * 0.4, size * 0.08, size * 0.82);
+      context.fillStyle = "#ffc83d";
+      context.beginPath();
+      context.moveTo(x, y - size * 0.38);
+      context.lineTo(x + size * 0.42, y - size * 0.2);
+      context.lineTo(x, y - size * 0.02);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "rgba(255, 220, 100, 0.18)";
+      context.beginPath();
+      context.arc(x, y, size * 0.55, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    function drawMaze(viewX, viewY) {
+      ctx.fillStyle = "#20282a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const firstX = Math.max(0, Math.floor(viewX / TILE));
+      const lastX = Math.min(COLS, Math.ceil((viewX + canvas.width) / TILE));
+      const firstY = Math.max(0, Math.floor(viewY / TILE));
+      const lastY = Math.min(ROWS, Math.ceil((viewY + canvas.height) / TILE));
+      for (let y = firstY; y < lastY; y += 1) {
+        for (let x = firstX; x < lastX; x += 1) {
+          const px = x * TILE - viewX;
+          const py = y * TILE - viewY;
+          if (maze[y][x] === "#") {
+            ctx.fillStyle = "#59645e";
+            ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = "#768276";
+            ctx.fillRect(px + 3, py + 3, TILE - 6, 4);
+            ctx.fillStyle = "#3b4543";
+            ctx.fillRect(px + 3, py + TILE - 7, TILE - 6, 4);
+          } else {
+            ctx.fillStyle = (x + y) % 2 ? "#242c2d" : "#222a2b";
+            ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = "rgba(210, 220, 190, 0.08)";
+            ctx.fillRect(px + 4, py + 5, 2, 2);
+            ctx.fillRect(px + 24, py + 23, 2, 2);
+          }
+        }
+      }
+    }
+
+    function drawRadar() {
+      radarCtx.fillStyle = "#081719";
+      radarCtx.fillRect(0, 0, radar.width, radar.height);
+      const sx = radar.width / COLS;
+      const sy = radar.height / ROWS;
+      for (let y = 0; y < ROWS; y += 1) {
+        for (let x = 0; x < COLS; x += 1) {
+          if (maze[y][x] === "#") {
+            radarCtx.fillStyle = "#344744";
+            radarCtx.fillRect(x * sx, y * sy, Math.ceil(sx), Math.ceil(sy));
+          }
+        }
+      }
+      flags.forEach((flag) => {
+        radarCtx.fillStyle = "#ffc83d";
+        radarCtx.fillRect(flag.x / TILE * sx - 1, flag.y / TILE * sy - 1, 3, 3);
+      });
+      enemies.forEach((enemy) => {
+        radarCtx.fillStyle = enemy.stunned > 0 ? "#9ba9a4" : "#ff6255";
+        radarCtx.fillRect(enemy.x / WORLD_WIDTH * radar.width - 2, enemy.y / WORLD_HEIGHT * radar.height - 2, 5, 5);
+      });
+      radarCtx.fillStyle = "#a8ff79";
+      radarCtx.fillRect(player.x / WORLD_WIDTH * radar.width - 2, player.y / WORLD_HEIGHT * radar.height - 2, 5, 5);
+      const viewX = cameraX / WORLD_WIDTH * radar.width;
+      const viewY = cameraY / WORLD_HEIGHT * radar.height;
+      const viewWidth = Math.min(canvas.width / WORLD_WIDTH * radar.width, radar.width);
+      const viewHeight = Math.min(canvas.height / WORLD_HEIGHT * radar.height, radar.height);
+      radarCtx.strokeStyle = "#e8ffff";
+      radarCtx.lineWidth = 1;
+      radarCtx.strokeRect(viewX + 0.5, viewY + 0.5, viewWidth, viewHeight);
+    }
+
+    function drawOverlay(title, detail) {
+      ctx.fillStyle = "rgba(4, 9, 12, 0.78)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffe16b";
+      ctx.font = "bold 30px 'Courier New', monospace";
+      ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 12);
+      ctx.fillStyle = "#f4f0dc";
+      ctx.font = "15px 'Courier New', monospace";
+      ctx.fillText(detail, canvas.width / 2, canvas.height / 2 + 22);
+      ctx.textAlign = "left";
+    }
+
+    function draw() {
+      drawMaze(cameraX, cameraY);
+      flags.forEach((flag) => drawFlag(ctx, flag.x - cameraX, flag.y - cameraY, TILE));
+      smokes.forEach((puff) => {
+        ctx.globalAlpha = Math.max(0, puff.life / 0.75) * 0.5;
+        ctx.fillStyle = "#d8e2d5";
+        ctx.beginPath();
+        ctx.arc(puff.x - cameraX, puff.y - cameraY, TILE * (1.7 - puff.life), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      enemies.forEach((enemy) => drawCar(ctx, enemy, enemy.x - cameraX, enemy.y - cameraY, TILE * 0.72, false));
+      drawCar(ctx, player, player.x - cameraX, player.y - cameraY, TILE * 0.72, true);
+      drawRadar();
+      if (state === "over") drawOverlay("GAME OVER", "リスタートで再出発");
+    }
+
+    function loop(time) {
+      const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+      lastTime = time;
+      update(dt);
+      draw();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const direction = KEY_DIRECTIONS[event.key];
+      if (direction) {
+        event.preventDefault();
+        heldDirections.delete(direction);
+        heldDirections.add(direction);
+      } else if (event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat) deploySmoke();
+      }
+    });
+
+    window.addEventListener("keyup", (event) => {
+      const direction = KEY_DIRECTIONS[event.key];
+      if (direction) heldDirections.delete(direction);
+    });
+
+    document.querySelectorAll(".touch-controls button").forEach((button) => {
+      const action = button.dataset.action;
+      const release = () => {
+        if (action !== "smoke") heldDirections.delete(action);
+      };
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        if (action === "smoke") deploySmoke();
+        else {
+          heldDirections.delete(action);
+          heldDirections.add(action);
+        }
+      });
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("lostpointercapture", release);
+    });
+
+    window.addEventListener("blur", () => heldDirections.clear());
+    restartButton.addEventListener("click", restartGame);
+    restartGame();
+    animationId = requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

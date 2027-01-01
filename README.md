@@ -11,6 +11,8 @@ python server.py
 
 チャットは `http://localhost:8000/chat.html`、将棋は `http://localhost:8000/shogi.html`、四人麻雀は `http://localhost:8000/mahjong.html` で開きます。同じWi-Fiの端末からは、起動時に表示されるIPアドレスを使ってアクセスします。
 
+レトロゲームの一覧は `http://localhost:8000/index.html` から開けます。2D格闘ゲームは一覧の「ワールドファイターズ」または `http://localhost:8000/fight.html` から遊べます。
+
 ## インターネットに公開する
 
 GitHub PagesはHTML/CSS/JavaScriptを配信する静的ホスティングのため、Pythonの `server.py` は動きません。Pythonを実行できるWeb Serviceに、このリポジトリ一式をデプロイしてください。
