@@ -465,7 +465,7 @@
           <button class="action-button special" type="button" data-action="special3">必殺技 3<small>R</small></button>
         </div>
       </div>
-      <p class="controls-note">← → / A D: 移動　↑ / W: ジャンプ（左右と同時押しで斜めジャンプ）　↓ / S: しゃがみ　Shift: ガード　J K L: 上・中・下段パンチ　U I O: 上・中・下段キック　Space: 投げ　Q / E / R: 必殺技<br>ジャンプ中は下段攻撃、しゃがみ中は上段攻撃を避けられます。投げは相手に近い間合いで有効。ガードで攻撃ダメージを軽減。必殺技には再使用時間があります。<br>上段ヒット: 相手を2人分後退、受け手0.8秒・攻め手0.5秒硬直。中段・下段: 双方0.2秒硬直。必殺技: 相手を3人分吹き飛ばしてダウン3秒、攻め手2秒硬直。</p>
+      <p class="controls-note">← → / A D: 移動　↑ / W: ジャンプ（左右と同時押しで斜めジャンプ）　↓ / S: しゃがみ　Shift: ガード　J K L: 上・中・下段パンチ　U I O: 上・中・下段キック　Space: 投げ　Q / E / R: 必殺技<br>ジャンプ中は下段攻撃、しゃがみ中は上段攻撃を避けられます。投げは相手に近い間合いで有効。ガードで攻撃ダメージを軽減。必殺技には再使用時間があります。<br>上段ヒット: 相手を2人分後退、受け手0.8秒・攻め手0.5秒硬直。中段・下段: 双方0.2秒硬直。必殺技: 受け手は3秒ダウン（投げ系は技固有の投げ動作）、攻め手は2秒硬直。</p>
       <div class="bottom-controls">
         <button class="secondary-button" id="reselect" type="button">キャラクター選択へ戻る</button>
         <button class="secondary-button" id="rematch" type="button">同じキャラで再戦</button>
@@ -490,7 +490,7 @@
       { id: "us-military", name: "レイ", country: "アメリカ", gender: "女", art: "軍隊格闘術", special1: "サマーソルトキック", special2: "コンバットラッシュ", special3: "ニー・コンボ", colors: ["#71835c", "#c5b77c", "#374738", "#dfb99d"], gear: "military", build: "athletic", speed: 255, power: 11 },
       { id: "us-boxing", name: "ジャック", country: "アメリカ", gender: "男", art: "ボクシング", special1: "クロスカウンター", special2: "ボディーブロー", special3: "フック連打", colors: ["#b6404a", "#ddd5c7", "#463650", "#e8bd9b"], gear: "boxing", build: "athletic", speed: 280, power: 10 },
       { id: "ru-sambo", name: "ミハイル", country: "ロシア", gender: "男", art: "コマンドサンボ", special1: "スペツナズナイフ", special2: "関節投げ", special3: "膝十字固め", colors: ["#446b75", "#d3d5ca", "#493c42", "#e3c2a7"], gear: "sambo", build: "athletic", speed: 240, power: 12 },
-      { id: "ru-wrestling", name: "ボリス", country: "ロシア", gender: "男", art: "レスリング", special1: "フロントスープレックス", special2: "タックル", special3: "ブルドーザータックル", colors: ["#507aa6", "#303d5c", "#da514f", "#e1bd9e"], gear: "singlet", build: "powerful", speed: 220, power: 14 },
+      { id: "ru-wrestling", name: "ボリス", country: "ロシア", gender: "男", art: "レスリング", special1: "フロントスープレックス", special2: "タックル", special3: "裏投げ", colors: ["#507aa6", "#303d5c", "#da514f", "#e1bd9e"], gear: "singlet", build: "powerful", speed: 220, power: 14 },
       { id: "fr-judo", name: "ルイ", country: "フランス", gender: "男", art: "柔道", special1: "一本背負い", special2: "大外刈り", special3: "内股投げ", colors: ["#e9e4dc", "#416b96", "#b63c48", "#e8c2a4"], gear: "judo", build: "athletic", speed: 235, power: 13 },
       { id: "th-muaythai", name: "チャイ", country: "タイ", gender: "男", art: "ムエタイ", special1: "飛び膝蹴り", special2: "肘打ち", special3: "三日月蹴り", colors: ["#d8a747", "#286c65", "#ebd19a", "#dcb493"], gear: "muaythai", build: "athletic", speed: 265, power: 12 },
       { id: "nl-kickboxing", name: "ディルク", country: "オランダ", gender: "男", art: "キックボクシング", special1: "回し蹴り", special2: "連続ローキック", special3: "トリプルキック", colors: ["#e28a34", "#34374e", "#b83c42", "#e3be9c"], gear: "kickboxing", build: "athletic", speed: 250, power: 12 },
@@ -508,6 +508,75 @@
       special1: { label: "必殺技", kind: "special", height: "mid", damage: 20, range: 205, speed: 0.48 },
       special2: { label: "必殺技", kind: "special", height: "mid", damage: 23, range: 168, speed: 0.52 },
       special3: { label: "必殺技", kind: "special", height: "mid", damage: 25, range: 188, speed: 0.56 }
+    };
+
+    const GRAPPLE_TECHNIQUES = [
+      [/一本背負い/, "seoi"],
+      [/裏投げ/, "ura"],
+      [/フロントスープレックス/, "front-suplex"],
+      [/空気投げ|小手返し/, "aikido"],
+      [/大外刈り/, "osoto"],
+      [/内股投げ/, "uchi-mata"],
+      [/関節投げ/, "joint-throw"],
+      [/パワースラム/, "power-slam"],
+      [/ジャイアントスイング/, "giant-swing"],
+      [/チョークスリーパー|膝十字固め|合気固め|グラウンドラッシュ|マウントラッシュ/, "submission"]
+    ];
+    const GRAPPLE_PATHS = {
+      osoto: [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -33, defender: 43, lift: 10, attackerAngle: -0.08, defenderAngle: 0.22 },
+        { attacker: -27, defender: 64, lift: 48, attackerAngle: -0.18, defenderAngle: 0.82 },
+        { attacker: -20, defender: 88, lift: 0, attackerAngle: 0, defenderAngle: 1.52 }
+      ],
+      seoi: [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -31, defender: 29, lift: 42, attackerAngle: -0.32, defenderAngle: -0.2 },
+        { attacker: -17, defender: 43, lift: 78, attackerAngle: -0.62, defenderAngle: -0.9 },
+        { attacker: -17, defender: 83, lift: 0, attackerAngle: -0.08, defenderAngle: -1.52 }
+      ],
+      ura: [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -40, defender: 34, lift: 12, attackerAngle: 0.18, defenderAngle: 0.18 },
+        { attacker: -52, defender: -10, lift: 72, attackerAngle: 0.66, defenderAngle: 0.98 },
+        { attacker: -55, defender: -104, lift: 0, attackerAngle: 0.82, defenderAngle: 1.52 }
+      ],
+      "front-suplex": [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -32, defender: 31, lift: 20, attackerAngle: -0.08, defenderAngle: 0.18 },
+        { attacker: -21, defender: 43, lift: 78, attackerAngle: -0.3, defenderAngle: -0.88 },
+        { attacker: -10, defender: 86, lift: 0, attackerAngle: 0.12, defenderAngle: -1.52 }
+      ],
+      aikido: [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -29, defender: 39, lift: 18, attackerAngle: 0.28, defenderAngle: 0.18 },
+        { attacker: -18, defender: 61, lift: 54, attackerAngle: 0.48, defenderAngle: 0.92 },
+        { attacker: -17, defender: 91, lift: 0, attackerAngle: 0.08, defenderAngle: 1.52 }
+      ],
+      "uchi-mata": [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -31, defender: 34, lift: 22, attackerAngle: -0.12, defenderAngle: 0.24 },
+        { attacker: -26, defender: 53, lift: 64, attackerAngle: -0.08, defenderAngle: 0.82 },
+        { attacker: -16, defender: 84, lift: 0, attackerAngle: 0, defenderAngle: 1.52 }
+      ],
+      "joint-throw": [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -28, defender: 41, lift: 8, attackerAngle: 0.3, defenderAngle: 0.18 },
+        { attacker: -17, defender: 65, lift: 42, attackerAngle: 0.42, defenderAngle: 0.88 },
+        { attacker: -18, defender: 92, lift: 0, attackerAngle: 0.08, defenderAngle: 1.52 }
+      ],
+      "power-slam": [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -32, defender: 30, lift: 24, attackerAngle: -0.12, defenderAngle: -0.12 },
+        { attacker: -19, defender: 43, lift: 82, attackerAngle: -0.3, defenderAngle: -0.78 },
+        { attacker: -10, defender: 84, lift: 0, attackerAngle: 0.12, defenderAngle: -1.52 }
+      ],
+      submission: [
+        { attacker: -36, defender: 36, lift: 0, attackerAngle: 0, defenderAngle: 0 },
+        { attacker: -30, defender: 31, lift: 8, attackerAngle: -0.2, defenderAngle: 0.2 },
+        { attacker: -25, defender: 25, lift: 0, attackerAngle: -0.48, defenderAngle: 1.18 },
+        { attacker: -22, defender: 27, lift: 0, attackerAngle: -0.58, defenderAngle: 1.52 }
+      ]
     };
 
     const arena = document.getElementById("arena");
@@ -539,6 +608,7 @@
     let opponentDownTime = 0;
     let playerKnockback = null;
     let opponentKnockback = null;
+    let grappleSequence = null;
     let playerJumpHeight = 0;
     let playerJumpVelocity = 0;
     let playerCrouching = false;
@@ -548,16 +618,93 @@
     let state = "select";
     let lastTime = 0;
     let selectedIndex = 0;
+    let combatAudioContext = null;
 
-    function drawFighter(context, fighter, x, groundY, scale, facing, pose = "idle", flash = false, showShadow = true, attackFrame = 0) {
+    const COMBAT_SOUNDS = {
+      attack: [{ wave: "triangle", from: 340, to: 150, duration: 0.11, volume: 0.045 }],
+      upperAttack: [
+        { wave: "square", from: 700, to: 250, duration: 0.11, volume: 0.025 },
+        { wave: "triangle", from: 480, to: 170, duration: 0.15, volume: 0.04, delay: 0.015 }
+      ],
+      specialAttack: [
+        { wave: "sawtooth", from: 120, to: 520, duration: 0.25, volume: 0.035 },
+        { wave: "triangle", from: 230, to: 920, duration: 0.19, volume: 0.03, delay: 0.035 }
+      ],
+      grab: [{ wave: "triangle", from: 270, to: 120, duration: 0.16, volume: 0.04 }],
+      whiff: [{ wave: "triangle", from: 460, to: 110, duration: 0.2, volume: 0.035 }],
+      hit: [{ wave: "triangle", from: 180, to: 70, duration: 0.12, volume: 0.065 }],
+      upperHit: [
+        { wave: "square", from: 920, to: 280, duration: 0.1, volume: 0.03 },
+        { wave: "triangle", from: 210, to: 75, duration: 0.14, volume: 0.055 }
+      ],
+      specialHit: [
+        { wave: "sawtooth", from: 150, to: 52, duration: 0.24, volume: 0.07 },
+        { wave: "triangle", from: 520, to: 110, duration: 0.2, volume: 0.04, delay: 0.025 }
+      ],
+      throwHit: [{ wave: "triangle", from: 240, to: 55, duration: 0.19, volume: 0.07 }],
+      guard: [
+        { wave: "square", from: 760, to: 430, duration: 0.1, volume: 0.025 },
+        { wave: "triangle", from: 520, to: 380, duration: 0.13, volume: 0.035, delay: 0.025 }
+      ],
+      down: [
+        { wave: "sine", from: 105, to: 42, duration: 0.27, volume: 0.09 },
+        { wave: "triangle", from: 170, to: 65, duration: 0.16, volume: 0.035, delay: 0.015 }
+      ]
+    };
+
+    function activateCombatAudio() {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) return null;
+      if (!combatAudioContext) combatAudioContext = new AudioContextConstructor();
+      if (combatAudioContext.state === "suspended") {
+        const resumePromise = combatAudioContext.resume();
+        if (resumePromise && typeof resumePromise.catch === "function") {
+          resumePromise.catch((error) => console.error("Could not resume combat audio:", error));
+        }
+      }
+      return combatAudioContext;
+    }
+
+    function playTone(context, tone, now) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const startAt = now + (tone.delay || 0);
+      const attackTime = Math.min(0.012, tone.duration / 3);
+      oscillator.type = tone.wave;
+      oscillator.frequency.setValueAtTime(tone.from, startAt);
+      oscillator.frequency.exponentialRampToValueAtTime(tone.to, startAt + tone.duration);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(tone.volume, startAt + attackTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + tone.duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + tone.duration);
+    }
+
+    function playCombatSound(name) {
+      const context = activateCombatAudio();
+      if (!context) return;
+      const tones = COMBAT_SOUNDS[name];
+      if (!tones) throw new Error(`Unknown combat sound: ${name}`);
+      const now = context.currentTime;
+      tones.forEach((tone) => playTone(context, tone, now));
+    }
+
+    function drawFighter(context, fighter, x, groundY, scale, facing, pose = "idle", flash = false, showShadow = true, attackFrame = 0, grapple = null) {
       const [shirt, trim, accent, skin] = fighter.colors;
       const buildScale = fighter.build === "powerful" ? 1.2 : fighter.build === "slim" ? 0.84 : 1;
-      const attacking = pose === "throw" || pose.startsWith("punch") || pose.startsWith("kick") || pose.startsWith("special-");
+      const grappleAttacker = pose === "grapple-windup" || pose === "grapple-attacker";
+      const grappleVictim = pose === "grapple-victim";
+      const grappleFrame = grapple ? grapple.frame : attackFrame;
+      const grappleType = grapple ? grapple.type : "osoto";
+      const attacking = grappleAttacker || pose === "throw" || pose.startsWith("punch") || pose.startsWith("kick") || pose.startsWith("special-");
       const isKick = pose.includes("kick") || pose.includes("sweep") || pose.includes("slam") || pose.includes("tackle");
       context.save();
-      context.translate(x, groundY);
+      context.translate(x, groundY - (grapple ? grapple.lift : 0));
       context.scale(scale * facing * buildScale, scale * (pose === "crouch" ? 0.78 : 1));
-      if (pose === "down") context.rotate(-Math.PI / 2);
+      if (grapple) context.rotate(grapple.angle);
+      else if (pose === "down") context.rotate(-Math.PI / 2);
       else if (pose === "knockback") context.rotate([-0.12, -0.3, -0.52, -0.72][attackFrame]);
       else if (pose === "fall") context.rotate([-0.08, -0.3, -0.78, -Math.PI / 2][attackFrame]);
       context.globalAlpha = flash ? 0.58 : 1;
@@ -580,7 +727,36 @@
       };
 
       const trouserColor = fighter.gear === "sumo" ? "#553a3c" : trim;
-      if (pose === "jump") {
+      if (grappleAttacker) {
+        const crouch = grappleFrame > 0 && (grappleType === "seoi" || grappleType === "front-suplex" || grappleType === "power-slam" || grappleType === "submission");
+        const hipY = crouch ? -39 : -49;
+        if (grappleType === "osoto" && grappleFrame >= 2) {
+          stroke(trouserColor, 17, [[8, hipY], [27, -42], [58, -18]]);
+          stroke("#24232e", 8, [[58, -18], [73, -13]]);
+          stroke(trouserColor, 17, [[-7, hipY], [-25, -24], [-31, -2]]);
+          stroke("#24232e", 8, [[-31, -2], [-12, -1]]);
+        } else if (grappleType === "uchi-mata" && grappleFrame >= 1) {
+          stroke(trouserColor, 17, [[8, hipY], [21, -48], [38, -91]]);
+          stroke("#24232e", 8, [[38, -91], [52, -95]]);
+          stroke(trouserColor, 17, [[-7, hipY], [-25, -24], [-31, -2]]);
+          stroke("#24232e", 8, [[-31, -2], [-12, -1]]);
+        } else {
+          stroke(trouserColor, 17, [[-8, hipY], [-25, -24], [-31, -2]]);
+          stroke("#24232e", 8, [[-31, -2], [-12, -1]]);
+          stroke(trouserColor, 17, [[9, hipY], [27, -25], [38, -2]]);
+          stroke("#24232e", 8, [[38, -2], [55, -1]]);
+        }
+      } else if (grappleVictim) {
+        const tuck = grappleType === "seoi" || grappleType === "front-suplex" || grappleType === "power-slam";
+        const legs = tuck
+          ? [[[-8, -49], [-28, -40], [-34, -22]], [[9, -49], [27, -42], [40, -26]]]
+          : [[[-8, -49], [-25, -27], [-31, -2]], [[9, -49], [26, -28], [42, -4]]];
+        legs.forEach((points) => {
+          stroke(trouserColor, 17, points);
+          const foot = points[points.length - 1];
+          stroke("#24232e", 8, [foot, [foot[0] + 16, foot[1] + 1]]);
+        });
+      } else if (pose === "jump") {
         stroke(trouserColor, 17, [[-8, -49], [-26, -35], [-9, -28]]);
         stroke("#24232e", 8, [[-9, -28], [5, -27]]);
         stroke(trouserColor, 17, [[9, -49], [27, -34], [39, -38]]);
@@ -663,11 +839,24 @@
         context.stroke();
       }
 
-      const frontPunch = attacking && !isKick && pose !== "throw";
+      const frontPunch = attacking && !isKick && pose !== "throw" && !grappleAttacker;
       const guardPose = pose === "guard";
       stroke(trim, 13, [[-15, -93], [-28, -78], [-16, -69]]);
       stroke(skin, fighter.gear === "boxing" ? 18 : 12, [[-16, -69], [-6, -68]]);
-      if (pose === "throw") {
+      if (grappleAttacker) {
+        const reach = [27, 38, 48, 57][grappleFrame];
+        const handY = grappleType === "ura" || grappleType === "front-suplex" || grappleType === "power-slam" ? -76 : -101;
+        stroke(shirt, 14, [[15, -94], [28, handY + 9], [reach, handY]]);
+        stroke(skin, 14, [[reach, handY], [reach + 13, handY + 2]]);
+        stroke(shirt, 12, [[-13, -94], [2, handY + 15], [reach - 3, handY + 8]]);
+        stroke(skin, 13, [[reach - 3, handY + 8], [reach + 8, handY + 10]]);
+      } else if (grappleVictim) {
+        const armLift = grappleType === "seoi" || grappleType === "front-suplex" ? -32 : -18;
+        stroke(shirt, 13, [[15, -94], [30, -111], [43, armLift]]);
+        stroke(skin, 14, [[43, armLift], [54, armLift - 6]]);
+        stroke(shirt, 12, [[-14, -94], [-27, -108], [-39, armLift + 8]]);
+        stroke(skin, 13, [[-39, armLift + 8], [-49, armLift + 1]]);
+      } else if (pose === "throw") {
         stroke(shirt, 14, [[15, -94], [38, -106], [62, -105]]);
         stroke(skin, 14, [[62, -105], [76, -102]]);
         stroke(shirt, 12, [[-14, -94], [-1, -110], [28, -111]]);
@@ -843,6 +1032,7 @@
     }
 
     function startFight(index) {
+      activateCombatAudio();
       selectedIndex = index;
       player = fighters[index];
       const opponents = fighters.filter((fighter) => fighter.id !== player.id);
@@ -861,6 +1051,7 @@
       opponentDownTime = 0;
       playerKnockback = null;
       opponentKnockback = null;
+      grappleSequence = null;
       playerJumpHeight = 0;
       playerJumpVelocity = 0;
       playerCrouching = false;
@@ -908,10 +1099,135 @@
       effects.push({ x, y: 170 + Math.random() * 45, text, color, life: 0.5 });
     }
 
+    function getGrappleType(fighter, action) {
+      if (action === "throw") return "osoto";
+      if (!action || !action.startsWith("special")) return null;
+      const moveName = action === "special1" ? fighter.special1 : action === "special2" ? fighter.special2 : fighter.special3;
+      const technique = GRAPPLE_TECHNIQUES.find(([pattern]) => pattern.test(moveName || ""));
+      return technique ? technique[1] : null;
+    }
+
+    function getGrappleMotion(sequence) {
+      const progress = sequence.time / sequence.duration;
+      const frame = Math.min(3, Math.floor(progress * 4));
+      const alignmentTime = 0.16;
+      const poses = GRAPPLE_PATHS[sequence.type] || GRAPPLE_PATHS.osoto;
+      if (progress < alignmentTime) {
+        const alignment = progress / alignmentTime;
+        return {
+          frame, attackerX: sequence.startAttackerX + (sequence.midpoint - sequence.direction * 36 - sequence.startAttackerX) * alignment,
+          defenderX: sequence.startDefenderX + (sequence.midpoint + sequence.direction * 36 - sequence.startDefenderX) * alignment,
+          attackerLift: 0, defenderLift: 0, attackerAngle: 0, defenderAngle: 0,
+          type: sequence.type
+        };
+      }
+
+      const phase = Math.min(1, (progress - alignmentTime) / (1 - alignmentTime));
+      const scaledPhase = phase * (poses.length - 1);
+      const poseIndex = Math.min(poses.length - 2, Math.floor(scaledPhase));
+      const poseProgress = scaledPhase - poseIndex;
+      const from = poses[poseIndex];
+      const to = poses[poseIndex + 1];
+      const interpolate = (key) => from[key] + (to[key] - from[key]) * poseProgress;
+      let attackerOffset = interpolate("attacker");
+      let defenderOffset = interpolate("defender");
+      let defenderLift = interpolate("lift");
+      let attackerAngle = interpolate("attackerAngle");
+      let defenderAngle = interpolate("defenderAngle");
+
+      if (sequence.type === "giant-swing") {
+        if (phase < 0.82) {
+          const spin = phase / 0.82 * Math.PI * 2;
+          attackerOffset = -36;
+          defenderOffset = -36 + Math.cos(spin) * 70;
+          defenderLift = 14 + Math.abs(Math.sin(spin)) * 38;
+          defenderAngle = spin;
+        } else {
+          const release = (phase - 0.82) / 0.18;
+          attackerOffset = -36 + 12 * release;
+          defenderOffset = 34 + 54 * release;
+          defenderLift = 52 * (1 - release);
+          defenderAngle = Math.PI * 2 * (1 - release) + 1.5 * release;
+        }
+      }
+
+      return {
+        frame,
+        attackerX: sequence.midpoint + sequence.direction * attackerOffset,
+        defenderX: sequence.midpoint + sequence.direction * defenderOffset,
+        attackerLift: 0, defenderLift,
+        attackerAngle: attackerAngle * sequence.direction,
+        defenderAngle: defenderAngle * -sequence.direction,
+        type: sequence.type
+      };
+    }
+
+    function startGrappleSequence(isPlayer, type, isSpecial) {
+      const attackerX = isPlayer ? playerX : opponentX;
+      const defenderX = isPlayer ? opponentX : playerX;
+      const direction = Math.sign(defenderX - attackerX) || (isPlayer ? 1 : -1);
+      grappleSequence = {
+        attackerIsPlayer: isPlayer,
+        type,
+        direction,
+        midpoint: (attackerX + defenderX) / 2,
+        startAttackerX: attackerX,
+        startDefenderX: defenderX,
+        time: 0,
+        duration: isSpecial ? 0.96 : 0.84,
+        completed: false,
+        downSoundPlayed: false
+      };
+      if (isPlayer) {
+        playerAttack = null;
+        opponentAttack = null;
+        playerHitStop = Math.max(playerHitStop, isSpecial ? 2 : 0.84);
+        opponentHitStop = Math.max(opponentHitStop, isSpecial ? 3 : 1.15);
+        opponentDownTime = Math.max(opponentDownTime, isSpecial ? 3 : 1.15);
+        playerGuard = false;
+        opponentGuard = false;
+      } else {
+        opponentAttack = null;
+        playerAttack = null;
+        opponentHitStop = Math.max(opponentHitStop, isSpecial ? 2 : 0.84);
+        playerHitStop = Math.max(playerHitStop, isSpecial ? 3 : 1.15);
+        playerDownTime = Math.max(playerDownTime, isSpecial ? 3 : 1.15);
+        opponentGuard = false;
+        playerGuard = false;
+        playerJumpHeight = 0;
+        playerJumpVelocity = 0;
+      }
+    }
+
+    function updateGrappleSequence(dt) {
+      const sequence = grappleSequence;
+      if (!sequence) return;
+      if (sequence.completed) {
+        grappleSequence = null;
+        return;
+      }
+      sequence.time = Math.min(sequence.duration, sequence.time + dt);
+      const motion = getGrappleMotion(sequence);
+      if (sequence.attackerIsPlayer) {
+        playerX = motion.attackerX;
+        opponentX = motion.defenderX;
+      } else {
+        opponentX = motion.attackerX;
+        playerX = motion.defenderX;
+      }
+      if (sequence.time >= sequence.duration) {
+        sequence.completed = true;
+        if (!sequence.downSoundPlayed) {
+          playCombatSound("down");
+          sequence.downSoundPlayed = true;
+        }
+      }
+    }
+
     function startKnockback(isPlayer, direction, distance, downed) {
       const startX = isPlayer ? playerX : opponentX;
       const endX = Math.max(75, Math.min(arena.width - 75, startX + direction * distance));
-      const reaction = { startX, endX, time: 0, duration: downed ? 0.36 : 0.3, frame: 0, downed, completed: false };
+      const reaction = { startX, endX, time: 0, duration: downed ? 0.36 : 0.3, frame: 0, downed, completed: false, downSoundPlayed: false };
       if (isPlayer) playerKnockback = reaction;
       else opponentKnockback = reaction;
     }
@@ -932,11 +1248,18 @@
       reaction.frame = Math.min(3, Math.floor(progress * 4));
       if (isPlayer) playerX = x;
       else opponentX = x;
-      if (progress === 1) reaction.completed = true;
+      if (progress === 1) {
+        reaction.completed = true;
+        if (reaction.downed && !reaction.downSoundPlayed) {
+          playCombatSound("down");
+          reaction.downSoundPlayed = true;
+        }
+      }
     }
 
     function attack(attacker, defender, action, isPlayer) {
       if (state !== "fight") return;
+      if (grappleSequence) return;
       if (isPlayer ? playerHitStop > 0 || playerDownTime > 0 : opponentHitStop > 0 || opponentDownTime > 0) return;
       const currentAttack = isPlayer ? playerAttack : opponentAttack;
       if (currentAttack) return;
@@ -947,7 +1270,10 @@
       const attackerX = isPlayer ? playerX : opponentX;
       const defenderX = isPlayer ? opponentX : playerX;
       if (move.kind === "throw" && Math.abs(defenderX - attackerX) > move.range) {
-        if (isPlayer) resultDisplay.textContent = "投げ間合いの外！ 相手に近づこう。";
+        if (isPlayer) {
+          resultDisplay.textContent = "投げ間合いの外！ 相手に近づこう。";
+          playCombatSound("whiff");
+        }
         return;
       }
 
@@ -955,6 +1281,7 @@
       if (isPlayer) playerAttack = nextAttack;
       else opponentAttack = nextAttack;
       cooldowns[action] = move.kind === "special" ? 2.8 : move.kind === "throw" ? 0.8 : 0.32;
+      playCombatSound(move.kind === "special" ? "specialAttack" : move.kind === "throw" ? "grab" : move.height === "high" ? "upperAttack" : "attack");
     }
 
     function resolveHit(attacker, defender, attackData, isPlayer) {
@@ -962,9 +1289,15 @@
       const defenderX = isPlayer ? opponentX : playerX;
       const distance = Math.abs(defenderX - attackerX);
       const reachBonus = attacker.art === "剣道" ? 12 : attacker.art === "相撲" ? 5 : 0;
-      if (distance > attackData.move.range + reachBonus) return;
+      if (distance > attackData.move.range + reachBonus) {
+        playCombatSound("whiff");
+        return;
+      }
       const isThrow = attackData.move.kind === "throw";
-      if (isThrow && distance > attackData.move.range) return;
+      if (isThrow && distance > attackData.move.range) {
+        playCombatSound("whiff");
+        return;
+      }
       if (!isPlayer) {
         const avoidsHigh = playerCrouching && attackData.move.height === "high";
         const avoidsLow = playerJumpHeight > 38 && attackData.move.height === "low";
@@ -972,14 +1305,17 @@
         if (avoidsHigh || avoidsLow || avoidsThrow) {
           addEffect(playerX, "MISS!", "#b6ddff");
           resultDisplay.textContent = playerJumpHeight > 24 ? "ジャンプで回避！" : "しゃがみで回避！";
+          playCombatSound("whiff");
           return;
         }
       }
 
       const blocked = isPlayer ? opponentGuard : playerGuard;
+      const isSpecial = attackData.move.kind === "special";
+      playCombatSound(blocked ? "guard" : isSpecial ? "specialHit" : isThrow ? "throwHit" : attackData.move.height === "high" ? "upperHit" : "hit");
       const damage = Math.max(2, Math.round(attackData.move.damage * (blocked && !isThrow ? 0.28 : 1) *
         (attacker.power / 11)));
-      const isSpecial = attackData.move.kind === "special";
+      const grappleType = getGrappleType(attacker, attackData.action);
       const defenderHurtTime = isSpecial ? 3 : attackData.move.height === "high" ? 0.8 : 0.2;
       const moveName = attackData.move.kind === "special"
         ? attackData.action === "special1" ? attacker.special1
@@ -995,7 +1331,9 @@
       }
 
       const pushDirection = Math.sign(defenderX - attackerX) || (isPlayer ? 1 : -1);
-      if (isSpecial) {
+      if (grappleType) {
+        startGrappleSequence(isPlayer, grappleType, isSpecial);
+      } else if (isSpecial) {
         if (isPlayer) {
           startKnockback(false, pushDirection, SPECIAL_KNOCKBACK, true);
           opponentHitStop = Math.max(opponentHitStop, 3);
@@ -1065,12 +1403,13 @@
       if (!attackData.hit && attackData.time >= attackData.move.speed * 0.52) {
         attackData.hit = true;
         resolveHit(attacker, defender, attackData, isPlayer);
+        if (grappleSequence) return null;
       }
       return attackData.time >= attackData.move.speed ? null : attackData;
     }
 
     function updateCpu(dt) {
-      if (opponentAttack || state !== "fight" || opponentHitStop > 0 || opponentDownTime > 0) return;
+      if (opponentAttack || grappleSequence || state !== "fight" || opponentHitStop > 0 || opponentDownTime > 0) return;
       const distance = Math.abs(playerX - opponentX);
       if (distance > 172) {
         opponentGuard = false;
@@ -1102,8 +1441,8 @@
       if (crouching && !attackData) return "crouch";
       if (!attackData) return "idle";
       const action = attackData.action;
+      if (getGrappleType(fighter, action)) return "grapple-windup";
       if (action.includes("kick")) return action;
-      if (action === "throw") return "throw";
       if (action.startsWith("special")) {
         const name = action === "special1" ? fighter.special1 : action === "special2" ? fighter.special2 : fighter.special3;
         return /蹴|脚|キック|ロー/.test(name || "") ? "special-kick" : "special-punch";
@@ -1114,6 +1453,21 @@
     function getAttackFrame(attackData) {
       if (!attackData) return 0;
       return Math.min(3, Math.floor(attackData.time / attackData.move.speed * 4));
+    }
+
+    function getGrappleWindup(fighter, attackData, facing) {
+      if (!attackData) return null;
+      const type = getGrappleType(fighter, attackData.action);
+      if (!type) return null;
+      const frame = getAttackFrame(attackData);
+      const angles = type === "seoi"
+        ? [0, -0.08, -0.28, -0.48]
+        : type === "ura" || type === "front-suplex" || type === "power-slam"
+          ? [0, 0.04, 0.16, 0.3]
+          : type === "aikido" || type === "joint-throw"
+            ? [0, 0.06, 0.2, 0.38]
+            : [0, -0.02, -0.08, -0.16];
+      return { type, frame, lift: 0, angle: angles[frame] * facing };
     }
 
     function drawArenaBackground() {
@@ -1162,17 +1516,43 @@
       const opponentFacing = opponentX >= playerX ? -1 : 1;
       const playerPose = getPose(player, playerAttack, playerGuard, playerHurt, playerCrouching, playerJumpHeight > 0, playerDownTime > 0, playerKnockback);
       const opponentPose = getPose(opponent, opponentAttack, opponentGuard, opponentHurt, false, false, opponentDownTime > 0, opponentKnockback);
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(playerX, 380, 44 - Math.min(20, playerJumpHeight * 0.16), 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(opponentX, 380, 44, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
       const playerReactionFrame = playerKnockback ? playerKnockback.frame : getAttackFrame(playerAttack);
       const opponentReactionFrame = opponentKnockback ? opponentKnockback.frame : getAttackFrame(opponentAttack);
-      drawFighter(ctx, player, playerX, 378 - playerJumpHeight, 1.12, playerFacing, playerPose, playerHurt > 0, false, playerReactionFrame);
-      drawFighter(ctx, opponent, opponentX, 378, 1.12, opponentFacing, opponentPose, opponentHurt > 0, false, opponentReactionFrame);
+      if (grappleSequence) {
+        const sequence = grappleSequence;
+        const motion = getGrappleMotion(sequence);
+        const attacker = sequence.attackerIsPlayer ? player : opponent;
+        const defender = sequence.attackerIsPlayer ? opponent : player;
+        const attackerPose = "grapple-attacker";
+        const defenderPose = "grapple-victim";
+        const attackerGrapple = { type: motion.type, frame: motion.frame, lift: motion.attackerLift, angle: motion.attackerAngle };
+        const defenderGrapple = { type: motion.type, frame: motion.frame, lift: motion.defenderLift, angle: motion.defenderAngle };
+        const attackerX = sequence.attackerIsPlayer ? playerX : opponentX;
+        const defenderX = sequence.attackerIsPlayer ? opponentX : playerX;
+        const attackerFacing = sequence.direction;
+        const defenderFacing = -sequence.direction;
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.beginPath();
+        ctx.ellipse(attackerX, 380, 44, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(defenderX, 380, 44, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawFighter(ctx, attacker, attackerX, 378, 1.12, attackerFacing, attackerPose, false, false, motion.frame, attackerGrapple);
+        drawFighter(ctx, defender, defenderX, 378, 1.12, defenderFacing, defenderPose, true, false, motion.frame, defenderGrapple);
+      } else {
+        const playerGrapple = playerPose === "grapple-windup" ? getGrappleWindup(player, playerAttack, playerFacing) : null;
+        const opponentGrapple = opponentPose === "grapple-windup" ? getGrappleWindup(opponent, opponentAttack, opponentFacing) : null;
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.beginPath();
+        ctx.ellipse(playerX, 380, 44 - Math.min(20, playerJumpHeight * 0.16), 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(opponentX, 380, 44, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawFighter(ctx, player, playerX, 378 - playerJumpHeight, 1.12, playerFacing, playerPose, playerHurt > 0, false, playerReactionFrame, playerGrapple);
+        drawFighter(ctx, opponent, opponentX, 378, 1.12, opponentFacing, opponentPose, opponentHurt > 0, false, opponentReactionFrame, opponentGrapple);
+      }
 
       effects.forEach((effect) => {
         ctx.globalAlpha = Math.min(1, effect.life * 2);
@@ -1196,6 +1576,9 @@
 
     function update(dt) {
       if (state !== "fight") {
+        updateKnockback(true, dt);
+        updateKnockback(false, dt);
+        updateGrappleSequence(dt);
         drawFight();
         return;
       }
@@ -1215,8 +1598,9 @@
       opponentDownTime = Math.max(0, opponentDownTime - dt);
       updateKnockback(true, dt);
       updateKnockback(false, dt);
-      const playerFrozen = playerHitStop > 0 || playerDownTime > 0;
-      const opponentFrozen = opponentHitStop > 0 || opponentDownTime > 0;
+      updateGrappleSequence(dt);
+      const playerFrozen = Boolean(grappleSequence) || playerHitStop > 0 || playerDownTime > 0;
+      const opponentFrozen = Boolean(grappleSequence) || opponentHitStop > 0 || opponentDownTime > 0;
 
       const moveDirection = Number(heldActions.has("moveRight")) - Number(heldActions.has("moveLeft"));
       if (!playerFrozen) {
@@ -1258,6 +1642,7 @@
 
     function triggerAction(action) {
       if (state !== "fight") return;
+      if (grappleSequence) return;
       if (playerHitStop > 0 || playerDownTime > 0) return;
       if (action === "jump") {
         if (playerJumpVelocity === 0 && playerJumpHeight === 0) {
